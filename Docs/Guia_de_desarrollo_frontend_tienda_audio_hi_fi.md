@@ -283,6 +283,15 @@ El Frontend debe reflejar y validar visualmente las reglas de negocio para ofrec
 - **Formularios Controlados y Validaciones:**
   - Inputs controlados con `useState` y validaciones antes de llamar a Axios: campos obligatorios, formato de correo, contraseñas iguales en registro, y `precio > 0` / `stock >= 0` en productos.
   - Deshabilitar botones de envío mientras la petición esté en curso para evitar envíos duplicados.
+- **Reglas de Contraseña (Registro):** Se validan en el formulario de `/auth` y la API debe validarlas **exactamente igual** en `POST /auth/registro`:
+  - **Longitud:** mínimo 8 y máximo 64 caracteres.
+  - **Composición:** al menos una letra mayúscula, una minúscula, un número y un símbolo (por ejemplo `#` o `!`).
+  - **Caracteres permitidos:** letras (incluye ñ y acentos), números, signos de puntuación y símbolos. No se permiten espacios, saltos de línea ni caracteres invisibles o de control.
+  - **Confirmación:** `confirmarPassword` debe ser idéntico a `password`.
+  - **Sin modificaciones:** la contraseña nunca se recorta (`trim`) ni se transforma antes de enviarla o compararla.
+  - **Expresiones de referencia** (misma sintaxis en JavaScript con la bandera `u` y en .NET): caracteres permitidos y longitud `^[\p{L}\p{N}\p{P}\p{S}]{8,64}$`; mayúscula `\p{Lu}`; minúscula `\p{Ll}`; número `\p{N}`; símbolo `[\p{P}\p{S}]`.
+  - **Interfaz:** lista de requisitos que se marcan en vivo mientras se escribe, aviso _"Las contraseñas coinciden"_ bajo la confirmación y, al enviar, un mensaje que indica exactamente qué falta (p. ej. _"Te falta: una mayúscula y un símbolo."_).
+- **Seguridad:** La seguridad se realiza en el backend (hash de contraseñas, consultas parametrizadas, límite de intentos); las validaciones del frontend son únicamente una guía para el usuario, ya que cualquiera puede llamar a la API sin pasar por el formulario.
 - **Inmutabilidad y Levantamiento de Estado:** Actualizar arreglos y objetos en React siempre de forma inmutable (`map`, `filter`, operador _spread_ `...`).
 
 ---
