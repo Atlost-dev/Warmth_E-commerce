@@ -156,7 +156,6 @@ Warmth_E-commerce/
 * **`main.jsx` y `App.jsx`:** `main.jsx` monta la aplicación y la envuelve con los proveedores (`BrowserRouter` → `AuthProvider` → `CartProvider`); `App.jsx` solo define el diseño general y las rutas.
 * **Nombres y extensiones:** componentes y páginas en PascalCase con `.jsx`; servicios, hooks y utilidades en camelCase con `.js`.
 * **Gestor de paquetes:** **pnpm**. Todos los integrantes usan `pnpm install`, `pnpm add`, `pnpm dev`; nunca `npm install`, para no generar un `package-lock.json` que choque con `pnpm-lock.yaml`.
-* **Limpieza de la plantilla:** se eliminan el contador de ejemplo, `App.css`, `src/assets/hero.png`, `react.svg` y `vite.svg`, y se reescribe el `README.md`.
 
 ---
 
