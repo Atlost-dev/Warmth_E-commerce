@@ -94,6 +94,13 @@ El proyecto parte de la plantilla oficial de **Vite (React + JavaScript)** y la 
 ```text
 Warmth_E-commerce/
 ├── Docs/                     # Documentos del proyecto (esta guía, reporte, diagramas); no forma parte de la app
+│ ├── Guia_de_desarrollo_frontend_tienda_audio_hi_fi.md
+│ └── diseño/
+│     ├── README.md                  ← guía visual: cada captura con su explicación
+│     └── capturas/
+│         ├── 01-portada-escritorio.jpg
+│         ├── 02-portada-lectura.jpg
+│         └── ...
 ├── public/                   # Archivos que se sirven tal cual por URL
 │   └── favicon.svg           # Ícono de la pestaña (lo pide index.html)
 ├── src/
