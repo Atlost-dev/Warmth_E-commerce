@@ -1,16 +1,23 @@
-# React + Vite
+# Warmth
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+E-commerce de audio Hi-Fi hecho con React, Vite y React Router. La guía completa está en [Docs/](Docs/Guia_de_desarrollo_frontend_tienda_audio_hi_fi.md).
 
-Currently, two official plugins are available:
+## Requisitos
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Node.js
+- **pnpm** (obligatorio; `npm install` y `yarn` están bloqueados)
 
-## React Compiler
+## Primeros pasos
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+pnpm install
+cp .env.example .env   # y rellena VITE_API_URL
+pnpm dev
+```
 
-## Expanding the ESLint configuration
+## Scripts
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- `pnpm dev`: servidor de desarrollo
+- `pnpm build`: compila para producción en `dist/`
+- `pnpm preview`: sirve la versión compilada
+- `pnpm lint`: revisa el código con ESLint
