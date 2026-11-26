@@ -60,7 +60,7 @@ El prototipo de la página principal (carpeta `Prueba Taste`: `index.html`, `app
 
 - **Nombre de la tienda:** _Warmth_. Se usa como logotipo de texto (_wordmark_), sin ícono.
 - **Lema:** Deja que la calidez del sonido te envuelva.
-- **Estilo:** minimalista, en escala de grises, con un solo color de acento. Sin carrusel y sin fotografías grandes en la portada: como las imágenes saldrán de internet y su calidad variará, la portada es **tipográfica** y usa elementos gráficos de audiofilia en lugar de fotos.
+- **Estilo:** minimalista, en escala de grises, con un solo color de acento. Sin carrusel y sin fotografías grandes en la portada: como las imágenes saldrán de internet y su calidad variará, la portada es **tipográfica**: la palabra _Warmth_ en grande, sin fotos ni gráficas.
 
 ### Paleta (variables CSS)
 
@@ -71,14 +71,14 @@ El prototipo de la página principal (carpeta `Prueba Taste`: `index.html`, `app
 | `--p-ink`        | `#111111` | Texto principal; fondo de la barra superior y de la portada.                                                 |
 | `--p-muted`      | `#5f5f5f` | Texto secundario (categoría de la tarjeta, contador de productos).                                           |
 | `--p-accent`     | `#7a4a2b` | **Café madera** sobre fondo claro: categoría seleccionada, _"Quedan N"_.                                     |
-| `--p-inv-accent` | `#c9935f` | **Madera clara** sobre fondo negro: botón _Registrarse_, contador del carrito, curva de la gráfica, perilla. |
+| `--p-inv-accent` | `#c9935f` | **Madera clara** sobre fondo negro: botón _Registrarse_, contador del carrito, etiqueta _Destacado_, perilla. |
 
 El café es solo un acento: textos, precios, fondos y fotografías se mantienen en grises (las fotos de producto se muestran con `filter: grayscale(1)`). Ambos tonos de café tienen un contraste aproximado de 7:1 con su fondo.
 
 ### Tipografía
 
 - **Mona Sans** (Google Fonts) para títulos y texto; la palabra _Warmth_ de la portada usa su ancho expandido (`font-stretch: 125%`).
-- **Geist Mono** para etiquetas técnicas: ejes de la gráfica, lecturas de Hz/dB, etiquetas de especificaciones y _"Agotado"_.
+- **Geist Mono** para etiquetas técnicas: especificaciones, _Destacado_ y _"Agotado"_.
 
 ### Movimiento
 
@@ -100,7 +100,7 @@ Warmth_E-commerce/
 │   ├── assets/               # Logo e íconos que se importan desde el código
 │   ├── components/           # Componentes reutilizables; cada uno con su .module.css al lado
 │   │   ├── common/           # Header (con carrito y contador), Footer, Modal, Loader, ErrorMessage, EmptyState
-│   │   ├── home/             # Hero (portada tipográfica), FrequencyGraph (gráfica de respuesta), VolumeKnob (botón "Ver catálogo")
+│   │   ├── home/             # Hero (portada tipográfica), VolumeKnob (botón "Ver catálogo")
 │   │   ├── productos/        # ProductFilter (filtros + buscador), ProductCard, ProductDetailModal
 │   │   ├── carrito/          # CartItem, CartSummary, CheckoutSection
 │   │   ├── cuenta/           # PerfilTab, DireccionesTab, FormularioDireccion, MisPedidosTab
@@ -218,7 +218,6 @@ Para optimizar los tiempos de desarrollo cumpliendo con el 100% de la rúbrica, 
 
 - **Portada tipográfica (`Hero`)**, ocupa la primera pantalla completa sobre fondo negro. Sustituye al carrusel:
   - La palabra **Warmth** en tamaño gigante, con el subtítulo _"Audífonos, DACs y reproductores Hi-Fi para escuchar cada detalle."_
-  - **Gráfica de respuesta en frecuencia (`FrequencyGraph`)** sobre la palabra: ejes de 20 Hz a 20 kHz y ±10 dB, curva "Medición" en madera clara que se dibuja al cargar y curva "Objetivo" punteada. Al pasar el mouse (o tocar) muestra la lectura del punto, p. ej. _"2.42 kHz +5.6 dB"_. Es **decorativa**: no representa la medición de ningún modelo.
   - **Producto destacado:** una línea _"Destacado · Nombre · Precio"_ con el primer producto `destacado`, activo y con stock que devuelva `GET /productos`. Si no hay ninguno, la línea no se muestra.
   - **Tira de especificaciones** al pie (impedancia, transductores, resolución, salidas), con los rangos que cubre el catálogo.
   - **Botón "Ver catálogo" en forma de perilla de volumen (`VolumeKnob`):** gira al pasar el mouse y, al presionarlo, la página baja hasta el catálogo con un desplazamiento animado de ~1.1 s mientras el contenido de la portada se desvanece. Con "reducir movimiento" activado, el salto es directo.
