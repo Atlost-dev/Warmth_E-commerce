@@ -1,13 +1,20 @@
 import { Routes, Route } from 'react-router'
+import Header from './components/common/Header'
+import Footer from './components/common/Footer'
+import Home from './pages/Home'
 import Admin from './pages/Admin'
 
-// Ruta provisional: se reemplaza por las 6 páginas de src/pages conforme se creen.
+// Faltan Auth, Carrito, MiCuenta y NotFound; se agregan conforme se creen.
 function App() {
   return (
-    <Routes>
-      <Route path="/" element={<h1>Warmth</h1>} />
-      <Route path="/admin" element={<Admin />} />
-    </Routes>
+    <>
+      <Header />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/admin" element={<Admin />} />
+      </Routes>
+      <Footer />
+    </>
   )
 }
 

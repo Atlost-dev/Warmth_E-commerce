@@ -6,7 +6,8 @@ export default function Modal({
     onCerrar,
     children,
     ancho = '1000px',
-    etiqueta = 'Ventana de formulario'
+    etiqueta = 'Ventana de formulario',
+    relleno = true
 }) {
     const modalRef = useRef(null);
     // Evita cerrar al arrastrar una selección desde el contenido hasta el fondo
@@ -43,7 +44,7 @@ export default function Modal({
                 }
             }}
         >
-            <div className={styles.contenido}>
+            <div className={`${styles.contenido} ${relleno ? '' : styles.sinRelleno}`}>
 
                 <button
                     type="button"
