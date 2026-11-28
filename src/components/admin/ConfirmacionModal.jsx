@@ -1,4 +1,3 @@
-
 import Modal from '../common/Modal';
 import styles from './ConfirmacionModal.module.css';
 
@@ -22,6 +21,7 @@ export default function ConfirmacionModal({
                 }
             }}
             ancho="500px"
+            etiqueta={titulo}
         >
 
             <div className={styles.confirmacion}>

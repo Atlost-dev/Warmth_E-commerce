@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import Modal from '../common/Modal';
 import CategoriaForm from './CategoriaForm';

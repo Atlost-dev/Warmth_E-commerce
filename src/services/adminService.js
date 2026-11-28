@@ -1,4 +1,3 @@
-
 import api from './api';
 
 // Obtener las métricas del administrador

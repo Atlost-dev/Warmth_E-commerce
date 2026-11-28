@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import styles from './ProductosTab.module.css';
 import Modal from '../common/Modal';
@@ -159,6 +158,6 @@ export default function ProductosTab() {
                     />
                 )}
             </Modal>
-        </div >
+        </div>
     );
 }

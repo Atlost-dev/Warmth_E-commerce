@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import styles from './Admin.module.css';
 import ResumenTab from '../components/admin/ResumenTab';

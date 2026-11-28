@@ -1,4 +1,3 @@
-
 import styles from './ResumenTab.module.css';
 
 export default function ResumenTab() {
