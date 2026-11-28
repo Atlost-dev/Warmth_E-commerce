@@ -2,7 +2,8 @@
 
 Esta guía define los lineamientos técnicos, la arquitectura minimalista de **6 rutas**, la identidad visual, las funcionalidades y los criterios de evaluación para el desarrollo del **Frontend** de **Warmth**, nuestra tienda en línea especializada en **Audio Hi-Fi**. El proyecto corresponde a la materia de _Desarrollo de Aplicaciones Web_ y se integrará de punta a punta con la API REST en .NET de _Desarrollo de Servicios Web_.
 
-> **Regla de oro del proyecto:** Queda estrictamente prohibido utilizar datos estáticos o simulados (como arreglos en archivos `products.js`). Toda la información que se muestre o modifique en pantalla debe provenir y guardarse en la base de datos a través de la API publicada.
+> **Regla de oro del proyecto:** Queda estrictamente prohibido utilizar datos estáticos o simulados (como arreglos en archivos `products.js`) en producción. Toda la información que se muestre o modifique en pantalla debe provenir y guardarse en la base de datos a través de la API publicada.
+> Los cambios creados en una rama deben de quedar documentados en su archivo markdown respectivo dentro de la carpeta /Docs.
 
 ---
 
