@@ -67,6 +67,7 @@ export default function ProductosTab() {
                         filtroActivo === 'todos' ? styles.activo : ''
                     }
                     onClick={() => setFiltroActivo('todos')}
+                    aria-pressed={filtroActivo === 'todos'}
                 >
                     Todos
                 </button>
@@ -77,6 +78,7 @@ export default function ProductosTab() {
                         filtroActivo === 'activos' ? styles.activo : ''
                     }
                     onClick={() => setFiltroActivo('activos')}
+                    aria-pressed={filtroActivo === 'activos'}
                 >
                     Activos
                 </button>
@@ -87,6 +89,7 @@ export default function ProductosTab() {
                         filtroActivo === 'inactivos' ? styles.activo : ''
                     }
                     onClick={() => setFiltroActivo('inactivos')}
+                    aria-pressed={filtroActivo === 'inactivos'}
                 >
                     Inactivos
                 </button>
@@ -97,6 +100,7 @@ export default function ProductosTab() {
                         filtroActivo === 'stockBajo' ? styles.activo : ''
                     }
                     onClick={() => setFiltroActivo('stockBajo')}
+                    aria-pressed={filtroActivo === 'stockBajo'}
                 >
                     Stock bajo
                 </button>
@@ -107,6 +111,7 @@ export default function ProductosTab() {
                         filtroActivo === 'agotados' ? styles.activo : ''
                     }
                     onClick={() => setFiltroActivo('agotados')}
+                    aria-pressed={filtroActivo === 'agotados'}
                 >
                     Agotados
                 </button>
