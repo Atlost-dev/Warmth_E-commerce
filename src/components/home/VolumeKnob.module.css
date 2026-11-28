@@ -1,0 +1,74 @@
+.boton {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--p-bg);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.perilla {
+    position: relative;
+    width: 72px;
+    height: 72px;
+    display: grid;
+    place-items: center;
+}
+
+/* Anillo de marcas: el padre recorta el anillo y el hijo dibuja las rayas */
+.marcas {
+    position: absolute;
+    inset: 0;
+    -webkit-mask: radial-gradient(circle, transparent 29px, #000 30px, #000 35px, transparent 36px);
+    mask: radial-gradient(circle, transparent 29px, #000 30px, #000 35px, transparent 36px);
+}
+
+.marcas::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: conic-gradient(from 200deg, var(--p-inv-accent) 0 70deg, #ffffff73 70deg);
+    -webkit-mask: repeating-conic-gradient(#000 0 2deg, transparent 2deg 12deg);
+    mask: repeating-conic-gradient(#000 0 2deg, transparent 2deg 12deg);
+}
+
+.dial {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid #ffffff59;
+    background: radial-gradient(circle at 35% 30%, #2a2a2a, #0b0b0b);
+    transform: rotate(-60deg);
+    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.aguja {
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    width: 2px;
+    height: 12px;
+    margin-left: -1px;
+    border-radius: 1px;
+    background-color: var(--p-inv-accent);
+}
+
+.boton:hover .dial,
+.boton:focus-visible .dial {
+    transform: rotate(60deg);
+}
+
+.boton:active .dial {
+    transform: rotate(90deg) scale(0.96);
+}
+
+.boton:focus-visible {
+    outline: 2px solid var(--p-inv-accent);
+    outline-offset: 6px;
+    border-radius: 8px;
+}
