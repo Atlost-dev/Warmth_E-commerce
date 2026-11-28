@@ -1,0 +1,27 @@
+.footer {
+    border-top: 1px solid #d6d6d6;
+    background-color: var(--p-bg);
+    color: var(--p-muted);
+    font-size: 13px;
+}
+
+.contenido {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 48px 80px;
+}
+
+.contenido p {
+    margin: 0;
+}
+
+p.creditos {
+    margin-top: 12px;
+    font-size: 12px;
+}
+
+@media (max-width: 760px) {
+    .contenido {
+        padding: 40px 24px;
+    }
+}

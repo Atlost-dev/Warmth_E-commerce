@@ -95,6 +95,7 @@ El proyecto parte de la plantilla oficial de **Vite (React + JavaScript)** y la 
 Warmth_E-commerce/
 ├── Docs/                     # Documentos del proyecto (esta guía, reporte, diagramas); no forma parte de la app
 │ ├── Guia_de_desarrollo_frontend_tienda_audio_hi_fi.md
+│ ├── Home.md               ← avance de la ruta / y cambios respecto a esta guía
 │ └── diseño/
 │     ├── README.md                  ← descripción: cada captura con su explicación
 │     └── capturas/
@@ -240,16 +241,18 @@ Para optimizar los tiempos de desarrollo cumpliendo con el 100% de la rúbrica, 
 
 #### Header (todas las rutas)
 
-- Barra fija en negro: logotipo _Warmth_ (lleva a `/`), enlace _Catálogo_, _Iniciar sesión_ y _Registrarse_ (ambos a `/auth`) e ícono de **carrito con contador** (lleva a `/carrito`; el número sale de `CartContext`).
+- Barra fija en negro: logotipo _Warmth_ (lleva a `/`), enlaces _Catálogo_ y _Sobre nosotros_ (a `/#sobre-nosotros`, ver [Home.md](Home.md)), _Iniciar sesión_ y _Registrarse_ (ambos a `/auth`) e ícono de **carrito con contador** (lleva a `/carrito`; el número sale de `CartContext`).
 - Con sesión iniciada, _Iniciar sesión_ y _Registrarse_ se reemplazan por _Mi cuenta_ (y _Admin_ para el rol Administrador) y _Cerrar sesión_.
 - En celular, los enlaces pasan a un menú desplegable, pero el carrito queda siempre visible en la barra.
 
 #### 1. Home y Catálogo (`/`) — Pública
 
+> El avance de esta ruta y sus cambios respecto a esta guía están en [Home.md](Home.md).
+
 - **Portada tipográfica (`Hero`)**, ocupa la primera pantalla completa sobre fondo negro. Sustituye al carrusel:
   - La palabra **Warmth** en tamaño gigante, con el subtítulo _"Audífonos, DACs y reproductores Hi-Fi para escuchar cada detalle."_
   - **Producto destacado:** una línea _"Destacado · Nombre · Precio"_ con el primer producto `destacado`, activo y con stock que devuelva `GET /productos`. Si no hay ninguno, la línea no se muestra.
-  - **Tira de especificaciones** al pie (impedancia, transductores, resolución, salidas), con los rangos que cubre el catálogo.
+  - ~~**Tira de especificaciones** al pie (impedancia, transductores, resolución, salidas), con los rangos que cubre el catálogo.~~ _Se quitó en la implementación; ver [Home.md](Home.md)._
   - **Botón "Ver catálogo" en forma de perilla de volumen (`VolumeKnob`):** gira al pasar el mouse y, al presionarlo, la página baja hasta el catálogo con un desplazamiento animado de ~1.1 s mientras el contenido de la portada se desvanece. Con "reducir movimiento" activado, el salto es directo.
 - **Barra de filtros y búsqueda (`ProductFilter`):** Buscador por nombre y botones para filtrar por las 4 categorías (_Audífonos In-Ear_, _Audífonos Tipo Diadema_, _DACs_, _DAPs_) más la opción "Todos". La categoría seleccionada se marca en café. En celular los botones forman una fila deslizable con un **indicador café ›** en el borde derecho que avanza la fila al tocarlo y desaparece al llegar al final.
 - **Grid de productos (`ProductCard`):** Muestra únicamente productos activos provenientes de la API: imagen (en escala de grises), categoría, nombre, precio, _"Quedan N"_ en café cuando el stock es de 5 o menos, y la etiqueta _"Agotado"_ (con la foto atenuada) cuando el stock es `0`. El encabezado muestra el total, p. ej. _"Catálogo 9 productos"_. 4 columnas en escritorio, 3 en tableta y 2 en celular. La sección crece con la cantidad de productos (nunca se fija a una pantalla de alto).
