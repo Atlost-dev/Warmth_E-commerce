@@ -1,0 +1,160 @@
+
+
+.adminContainer {
+    width: 100%;
+    max-width: 1440px;
+    min-height: calc(100vh - 140px);
+    margin: 0 auto;
+    padding: 64px 48px;
+    box-sizing: border-box;
+    font-family: 'Mona Sans', sans-serif;
+    background-color: var(--p-bg, #f4f4f4);
+    color: var(--p-ink, #111111);
+}
+
+/* Encabezado */
+.encabezado {
+    margin-bottom: 32px;
+}
+
+.etiqueta {
+    display: block;
+    margin-bottom: 12px;
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    color: var(--p-accent, #7a4a2b);
+}
+
+.encabezado h1 {
+    margin: 0 0 12px;
+    font-size: clamp(36px, 5vw, 56px);
+    font-weight: 700;
+    letter-spacing: -2px;
+    line-height: 1.1;
+}
+
+.encabezado p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--p-muted, #5f5f5f);
+}
+
+/* Navegación entre pestañas */
+.pestanas {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid #d4d4d4;
+    overflow-x: auto;
+}
+
+.pestanas button {
+    flex-shrink: 0;
+    padding: 11px 24px;
+    border: 1px solid #d4d4d4;
+    border-radius: 50px;
+    background-color: transparent;
+    color: var(--p-ink, #111111);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+/* Efecto al pasar el cursor */
+.pestanas button:hover {
+    background-color: var(--p-surface, #e6e6e6);
+    border-color: #bcbcbc;
+}
+
+/* Pestaña seleccionada */
+.pestanas button.activa {
+    background-color: var(--p-accent, #7a4a2b);
+    border-color: var(--p-accent, #7a4a2b);
+    color: #ffffff;
+}
+
+/* Navegación con teclado */
+.pestanas button:focus-visible {
+    outline: 2px solid var(--p-accent, #7a4a2b);
+    outline-offset: 3px;
+}
+
+/* Contenido de cada pestaña */
+.contenido {
+    padding-top: 32px;
+    min-width: 0;
+}
+
+.contenido h2 {
+    margin: 0 0 24px;
+    font-size: 25px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+}
+
+/* Diseño para tabletas */
+@media (max-width: 1024px) {
+    .adminContainer {
+        padding: 48px 32px;
+    }
+}
+
+/* Diseño para celulares */
+@media (max-width: 600px) {
+    .adminContainer {
+        padding: 32px 20px;
+    }
+
+    .encabezado {
+        margin-bottom: 24px;
+    }
+
+    .encabezado h1 {
+        font-size: 36px;
+        letter-spacing: -1px;
+    }
+
+    .encabezado p {
+        font-size: 14px;
+    }
+
+    .etiqueta {
+        font-size: 10px;
+        letter-spacing: 1.5px;
+    }
+
+    .pestanas {
+        gap: 8px;
+        padding-bottom: 18px;
+    }
+
+    .pestanas button {
+        padding: 10px 18px;
+        font-size: 13px;
+    }
+
+    .contenido {
+        padding-top: 24px;
+    }
+
+    .contenido h2 {
+        font-size: 22px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pestanas button {
+        transition: none;
+    }
+}
