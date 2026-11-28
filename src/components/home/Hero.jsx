@@ -1,44 +1,18 @@
 import { useState } from 'react';
 import VolumeKnob from './VolumeKnob';
 import { formatearPrecio } from '../../utils/formato';
+import { desplazarA } from '../../utils/desplazar';
 import styles from './Hero.module.css';
-
-const DURACION_SCROLL = 1100;
-
-// Curva de aceleración suave al inicio y al final
-const suavizar = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 export default function Hero({ destacado }) {
     const [saliendo, setSaliendo] = useState(false);
 
+    // Mientras baja, los clics extra en la perilla se ignoran
     function irAlCatalogo() {
-        const catalogo = document.getElementById('catalogo');
-        if (!catalogo) return;
+        if (saliendo) return;
 
-        const alturaHeader = document.querySelector('header')?.offsetHeight ?? 0;
-        const destino = catalogo.getBoundingClientRect().top + window.scrollY - alturaHeader;
-
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            window.scrollTo(0, destino);
-            return;
-        }
-
-        const inicio = window.scrollY;
-        const t0 = performance.now();
         setSaliendo(true);
-
-        function paso(ahora) {
-            const t = Math.min((ahora - t0) / DURACION_SCROLL, 1);
-            window.scrollTo(0, inicio + (destino - inicio) * suavizar(t));
-
-            if (t < 1) {
-                requestAnimationFrame(paso);
-            } else {
-                setSaliendo(false);
-            }
-        }
-
-        requestAnimationFrame(paso);
+        desplazarA('catalogo', 1100).then(() => setSaliendo(false));
     }
 
     return (

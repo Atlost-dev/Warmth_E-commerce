@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router';
 import Hero from '../components/home/Hero';
 import ProductFilter from '../components/productos/ProductFilter';
 import ProductCard from '../components/productos/ProductCard';
@@ -20,6 +21,13 @@ export default function Home() {
     const [categoriaId, setCategoriaId] = useState(null);
     const [busqueda, setBusqueda] = useState('');
     const [seleccionado, setSeleccionado] = useState(null);
+    const { hash } = useLocation();
+
+    // Al llegar desde otra página (p. ej. el logo desde /carrito) se empieza arriba;
+    // con /#seccion el navegador ya baja solo.
+    useEffect(() => {
+        if (!hash) window.scrollTo(0, 0);
+    }, [hash]);
 
     useEffect(() => {
         let vigente = true;

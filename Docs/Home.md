@@ -26,6 +26,32 @@ Registro de lo que se implementó en la rama `feature/home` para la portada y el
 - **Filtros en el navegador:** se hace una sola petición a `GET /productos` y se filtra en React, en vez de usar `?categoriaId=&buscar=`. Así la misma lista da el producto destacado sin una segunda llamada. Si el catálogo crece, conviene pasar a los parámetros de la API.
 - **Espaciado del Header:** _Iniciar sesión_ y _Registrarse_ quedan juntos a la derecha, junto al carrito.
 
+## Correcciones
+
+### Desplazamiento trabado con varios clics
+
+- **Problema:** al presionar varias veces la perilla "Ver catálogo", la página se quedaba trabada unos instantes antes de bajar. Cada clic iniciaba su propia animación y todas movían la página al mismo tiempo desde puntos distintos. Además, los enlaces _Catálogo_ y _Sobre nosotros_ del Header saltaban de golpe, sin animación.
+- **Solución:** una sola función de desplazamiento, `desplazarA()` en [`src/utils/desplazar.js`](../src/utils/desplazar.js), que comparten la perilla y el Header. Solo permite una animación a la vez:
+  - Si ya va hacia esa sección, ignora el clic.
+  - Si se pide otra sección a medio camino, cambia de destino desde donde está, sin brincos.
+  - Si el usuario mueve la rueda del mouse o toca la pantalla, la animación se detiene y le devuelve el control.
+  - Con "reducir movimiento" el salto es directo.
+- **Dónde se usa:**
+  - [`Hero.jsx`](../src/components/home/Hero.jsx): la perilla ignora los clics mientras baja (1.1 s).
+  - [`Header.jsx`](../src/components/common/Header.jsx): en la portada, _Catálogo_ y _Sobre nosotros_ bajan con animación (0.8 s); desde otra página navegan normal a `/#catalogo` o `/#sobre-nosotros`.
+
+### Logo _Warmth_ como acceso al inicio
+
+- En la portada, el logo sube con animación hasta arriba usando la misma `desplazarA()` (con `id` `null`), así que tampoco se traba con varios clics.
+- Desde otra página (`/carrito`, `/mi-cuenta`, `/admin`) navega a `/`, y [`Home.jsx`](../src/pages/Home.jsx) empieza arriba de la página. Sin esto, React Router conservaba la posición de desplazamiento de la página anterior. Con `/#seccion` el navegador baja solo a la sección.
+- Es un enlace (`<Link>`), no un `<button>`, porque cambia de página. Tiene la etiqueta accesible "Warmth, ir al inicio".
+
+**¿Qué pasa si alguien presiona el logo mientras está en el carrito?** Los productos **no se pierden**: según la guía, el carrito vive en la API (`POST`, `PUT` y `DELETE /carrito/items`) y se conserva incluso al cerrar sesión. Salir de `/carrito` no borra nada del servidor. Quien implemente `Carrito.jsx` debe cuidar esto:
+
+- Cada cambio de cantidad o eliminación se envía a la API en el momento, sin botón de "Guardar". Así no queda nada pendiente al salir de la página.
+- Lo que sí se pierde es lo que solo existe en la pantalla: la dirección y el método de pago elegidos en el checkout. Al volver se recalculan (la dirección predeterminada viene seleccionada), así que no hace falta preguntar "¿seguro que quieres salir?".
+- Si el usuario sale justo después de "Confirmar pedido", la petición sigue en curso y el pedido se crea igual en el servidor. El refresco del contador debe hacerse en `CartContext`, no solo en la página, para que el Header no muestre un número viejo.
+
 ## Pendiente
 
 - El contador del carrito está fijo en `0` y "Agregar al carrito" no llama a la API: sin sesión lleva a `/auth`, con sesión muestra un aviso. Se conectan cuando existan `CartContext` y `POST /carrito/items` (marcados con `shortcut:` en el código).

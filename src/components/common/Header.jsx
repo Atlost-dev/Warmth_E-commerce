@@ -1,10 +1,21 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
+import { desplazarA } from '../../utils/desplazar';
 import styles from './Header.module.css';
 
 export default function Header() {
     const [menuAbierto, setMenuAbierto] = useState(false);
+    const { pathname } = useLocation();
     const cerrarMenu = () => setMenuAbierto(false);
+
+    // En la portada se desplaza con animación (id null = arriba); desde otra página navega normal
+    function irASeccion(e, id) {
+        cerrarMenu();
+        if (pathname !== '/') return;
+
+        e.preventDefault();
+        desplazarA(id);
+    }
 
     // shortcut: contador fijo, conectar a CartContext cuando exista
     const cantidadCarrito = 0;
@@ -12,7 +23,12 @@ export default function Header() {
     return (
         <header className={styles.header}>
             <div className={styles.barra}>
-                <Link to="/" className={styles.logo} onClick={cerrarMenu}>
+                <Link
+                    to="/"
+                    className={styles.logo}
+                    aria-label="Warmth, ir al inicio"
+                    onClick={(e) => irASeccion(e, null)}
+                >
                     Warmth
                 </Link>
 
@@ -21,10 +37,10 @@ export default function Header() {
                     className={`${styles.menu} ${menuAbierto ? styles.menuAbierto : ''}`}
                     aria-label="Principal"
                 >
-                    <a href="/#catalogo" className={styles.seccion} onClick={cerrarMenu}>
+                    <a href="/#catalogo" className={styles.seccion} onClick={(e) => irASeccion(e, 'catalogo')}>
                         Catálogo
                     </a>
-                    <a href="/#sobre-nosotros" className={styles.seccion} onClick={cerrarMenu}>
+                    <a href="/#sobre-nosotros" className={styles.seccion} onClick={(e) => irASeccion(e, 'sobre-nosotros')}>
                         Sobre nosotros
                     </a>
                     <Link to="/auth" className={styles.enlace} onClick={cerrarMenu}>
