@@ -5,9 +5,12 @@ export default function Modal({
     abierto,
     onCerrar,
     children,
-    ancho = '1000px'
+    ancho = '1000px',
+    etiqueta = 'Ventana de formulario'
 }) {
     const modalRef = useRef(null);
+    // Evita cerrar al arrastrar una selección desde el contenido hasta el fondo
+    const pulsadoEnFondo = useRef(false);
 
     useEffect(() => {
         const modal = modalRef.current;
@@ -25,14 +28,17 @@ export default function Modal({
         <dialog
             ref={modalRef}
             className={styles.modal}
-             style={{ maxWidth: ancho }}
-            aria-label="Ventana de formulario"
+            style={{ maxWidth: ancho }}
+            aria-label={etiqueta}
             onCancel={(e) => {
                 e.preventDefault();
                 onCerrar();
             }}
+            onMouseDown={(e) => {
+                pulsadoEnFondo.current = e.target === e.currentTarget;
+            }}
             onClick={(e) => {
-                if (e.target === e.currentTarget) {
+                if (pulsadoEnFondo.current && e.target === e.currentTarget) {
                     onCerrar();
                 }
             }}
