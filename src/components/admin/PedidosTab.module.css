@@ -1,0 +1,168 @@
+
+/* Contenedor principal */
+.pedidos {
+    width: 100%;
+    min-width: 0;
+}
+
+/* Encabezado */
+.encabezado {
+    margin-bottom: 28px;
+}
+
+.encabezado h2 {
+    margin: 0 0 8px;
+}
+
+.encabezado p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--p-muted, #5f5f5f);
+}
+
+/* Filtros por estado */
+.filtros {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 28px;
+}
+
+.filtros button {
+    flex-shrink: 0;
+    padding: 10px 22px;
+    border: 1px solid #d4d4d4;
+    border-radius: 50px;
+    background-color: transparent;
+    color: var(--p-ink, #111111);
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.filtros button:hover {
+    background-color: var(--p-surface, #e6e6e6);
+}
+
+.filtros button.activo {
+    background-color: var(--p-accent, #7a4a2b);
+    border-color: var(--p-accent, #7a4a2b);
+    color: #ffffff;
+}
+
+.filtros button:focus-visible {
+    outline: 2px solid var(--p-accent, #7a4a2b);
+    outline-offset: 2px;
+}
+
+/* Encabezado de tabla */
+.encabezadoTabla {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.encabezadoTabla h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+}
+
+.etiqueta {
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    color: var(--p-accent, #7a4a2b);
+}
+
+/* Contenedor de tabla */
+.tablaContainer {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #d4d4d4;
+    border-radius: 16px;
+    box-sizing: border-box;
+}
+
+/* Tabla */
+.tabla {
+    width: 100%;
+    min-width: 750px;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 14px;
+}
+
+.tabla thead {
+    background-color: var(--p-surface, #e6e6e6);
+}
+
+.tabla th {
+    padding: 18px 20px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.tabla td {
+    padding: 18px 20px;
+    border-top: 1px solid #d4d4d4;
+}
+
+/* Mensaje provisional */
+.tabla td.sinDatos {
+    padding: 60px 20px;
+    text-align: center;
+}
+
+.sinDatos h3 {
+    margin: 0 0 10px;
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.sinDatos p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--p-muted, #5f5f5f);
+}
+
+/* Diseño para celulares */
+@media (max-width: 600px) {
+
+    .filtros button {
+        padding: 9px 16px;
+    }
+
+    .encabezadoTabla {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .encabezadoTabla h3 {
+        font-size: 18px;
+    }
+
+    .tabla th,
+    .tabla td {
+        padding: 14px 16px;
+    }
+
+}
+
+/* Accesibilidad */
+@media (prefers-reduced-motion: reduce) {
+
+    .filtros button {
+        transition: none;
+    }
+
+}

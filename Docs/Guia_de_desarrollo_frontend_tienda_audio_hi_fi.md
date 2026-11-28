@@ -107,11 +107,29 @@ Warmth_E-commerce/
 │   ├── assets/               # Logo e íconos que se importan desde el código
 │   ├── components/           # Componentes reutilizables; cada uno con su .module.css al lado
 │   │   ├── common/           # Header (con carrito y contador), Footer, Modal, Loader, ErrorMessage, EmptyState
+│   │   │   ├── Modal.jsx     # Modal reutilizable con dialog nativo
+│   │   │   └── Modal.module.css
 │   │   ├── home/             # Hero (portada tipográfica), VolumeKnob (botón "Ver catálogo")
 │   │   ├── productos/        # ProductFilter (filtros + buscador), ProductCard, ProductDetailModal
 │   │   ├── carrito/          # CartItem, CartSummary, CheckoutSection
 │   │   ├── cuenta/           # PerfilTab, DireccionesTab, FormularioDireccion, MisPedidosTab
-│   │   └── admin/            # ResumenTab, ProductosTab, CategoriasTab, PedidosTab
+│   │   └── admin/            # Componentes exclusivos del panel administrativo
+│   │       ├── ResumenTab.jsx
+│   │       ├── ResumenTab.module.css
+│   │       ├── ProductosTab.jsx
+│   │       ├── ProductosTab.module.css
+│   │       ├── ProductoForm.jsx
+│   │       ├── ProductoForm.module.css
+│   │       ├── CategoriasTab.jsx
+│   │       ├── CategoriasTab.module.css
+│   │       ├── CategoriaForm.jsx
+│   │       ├── CategoriaForm.module.css
+│   │       ├── PedidosTab.jsx
+│   │       ├── PedidosTab.module.css
+│   │       ├── PedidoForm.jsx
+│   │       ├── PedidoForm.module.css
+│   │       ├── ConfirmacionModal.jsx
+│   │       └── ConfirmacionModal.module.css
 │   ├── context/              # Estado global con Context API (solo el contexto y su Provider)
 │   │   ├── AuthContext.jsx   # Usuario, token JWT, login, logout y rol
 │   │   └── CartContext.jsx   # Carrito sincronizado con la API y contador global
@@ -124,6 +142,7 @@ Warmth_E-commerce/
 │   │   ├── Carrito.jsx       # Ruta: /carrito
 │   │   ├── MiCuenta.jsx      # Ruta: /mi-cuenta
 │   │   ├── Admin.jsx         # Ruta: /admin
+│   │   ├── Admin.module.css  # Estilos del contenedor y pestañas
 │   │   └── NotFound.jsx      # Ruta: * (404)
 │   ├── routes/               # Guardianes de ruta
 │   │   ├── PrivateRoute.jsx  # Protege rutas que requieren sesión iniciada (Cliente/Admin)
@@ -198,6 +217,10 @@ Todas las peticiones deben usar `async/await` y manejar errores adecuadamente. L
 | `pedidosService.js`     | `POST /pedidos`, `GET /pedidos`, `GET /pedidos/{id}`, `PUT /pedidos/{id}/cancelar`                                                                                                                                                | Token (Cliente)                           |
 | `adminService.js`       | `GET /admin/pedidos?estado=`, `PUT /admin/pedidos/{id}/estado`, `GET /admin/resumen`                                                                                                                                              | Token (Solo Admin)                        |
 
+### Servicio administrativo preparado
+
+`src/services/adminService.js` centraliza las funciones `obtenerResumen()`, `obtenerPedidos(estado = '')` y `actualizarEstadoPedido(id, estado)`. La opción Todos omite el parámetro de estado; la actualización envía provisionalmente `{ estado }`. El servicio depende de la instancia compartida `api.js` y no debe importarse en las vistas hasta disponer de dicha configuración. El formato de las respuestas, el cuerpo de actualización y las transiciones válidas deberán verificarse con el backend. También deberá confirmarse cómo consultar y reactivar productos y categorías inactivos sin alterar el catálogo público.
+
 ---
 
 ## 6. Mapa de las 6 Rutas Mínimas y Contenido Obligatorio
@@ -264,6 +287,26 @@ Si un cliente normal intenta acceder, `AdminRoute` lo redirige automáticamente 
 - **Pestaña 2 — Productos:** Tabla de equipos Hi-Fi con acciones para crear, editar (usando el `Modal` reutilizable) y desactivar/activar productos (incluyendo precio, stock, categoría, imagen por URL con vista previa y un interruptor **Destacado** que define el producto de la portada).
 - **Pestaña 3 — Categorías:** Tabla para listar, crear, editar (en `Modal`) y desactivar categorías.
 - **Pestaña 4 — Pedidos:** Tabla con todos los pedidos de los clientes, filtro por estado y selector para actualizar el estatus: `Pendiente` $\rightarrow$ `Pagado` $\rightarrow$ `Enviado` $\rightarrow$ `Entregado`, o `Cancelado`.
+
+##### Implementación del módulo de administración — avance del frontend (27/11/2026)
+
+El panel mantiene una sola ruta (`/admin`), con navegación horizontal mediante botones y `useState` en `Admin.jsx`. Cada pestaña se renderiza como componente independiente y tiene su propio CSS Module. Se utilizan los tokens de Warmth, Mona Sans, Geist Mono, botones café, filtros redondeados, bordes delgados y tablas con desplazamiento horizontal en pantallas pequeñas. Los formularios se adaptan a una columna en móvil. El encabezado general y la autenticación corresponden a los módulos compartidos del equipo.
+
+| Componente | Implementación preparada |
+| :--- | :--- |
+| `Admin.jsx` | Encabezado de administración y navegación entre las cuatro pestañas, con Resumen seleccionado inicialmente. |
+| `ResumenTab.jsx` | Tres tarjetas (ventas totales, total de pedidos y productos con stock bajo) y tabla de inventario. |
+| `ProductosTab.jsx` | Tabla con producto, categoría, precio, stock, estado, destacado y acciones; buscador, selector de categoría y filtros Todos, Activos, Inactivos, Stock bajo y Agotados. Botón de apertura del formulario. |
+| `ProductoForm.jsx` | Formulario reutilizable para creación y edición, con campos controlados, vista previa de imagen en escala de grises, interruptores Activo y Destacado, y validaciones de campos, precio, stock y URL. |
+| `CategoriasTab.jsx` | Tabla de ID, nombre, estado y acciones; buscador, filtros Todas, Activas e Inactivas y apertura del formulario. |
+| `CategoriaForm.jsx` | Formulario reutilizable de nombre y estado activo; estos campos deberán confirmarse con el contrato de la API. |
+| `PedidosTab.jsx` | Tabla de folio, cliente, fecha, total, estado y acciones, con filtros por los cinco estados de pedido y la opción Todos. |
+| `PedidoForm.jsx` | Formulario de actualización del estado de un pedido seleccionado, con información básica y selector de estado. Pendiente de vincular a las filas reales. |
+| `ConfirmacionModal.jsx` | Confirmación reutilizable para desactivar productos o categorías, con acciones de cancelar y confirmar, y propiedades de procesamiento y error. Pendiente de conectar a las operaciones reales. |
+
+El componente compartido `Modal.jsx` utiliza el elemento HTML `dialog`, con las propiedades `abierto`, `onCerrar`, `children` y `ancho` (opcional, por defecto `1000px`). Incluye cierre por X, fondo y Escape, desplazamiento interno y fondo oscurecido. El formulario de categorías y el de pedidos usan un ancho máximo de `600px`; la confirmación usa `500px`. Su integración definitiva deberá coordinarse con los demás integrantes.
+
+**Estado actual:** las interfaces y formularios están preparados; las tablas no contienen registros simulados, las métricas muestran marcadores de ausencia de datos y los guardados permanecen deshabilitados mientras no exista la integración con la API. Los filtros y buscadores conservan su estado visual, pero todavía no consultan registros. La ruta `/admin` se registró provisionalmente sin guardián para pruebas locales; debe protegerse antes de fusionar o desplegar el módulo.
 
 #### 6. Página 404 (`*`) — Pública
 
@@ -338,3 +381,24 @@ Antes de la entrega del reporte PDF y la defensa presencial, el equipo verificar
 - [ ] **10. Arquitectura limpia (5 pts):** Componentes reutilizables, peticiones centralizadas en `services/` con Axios y URL base en `.env` (`VITE_API_URL`).
 - [ ] **11. Diseño responsivo (10 pts):** Interfaz consistente y funcional tanto en celular como en computadora.
 - [ ] **12. Trabajo en equipo (5 pts):** Commits de los 4 integrantes en GitHub y dominio individual del código durante la presentación.
+
+---
+
+## 10. Seguimiento del avance — Panel de Administración
+
+Registro del avance comunicado durante el desarrollo de la rama de administración. No constituye una verificación del repositorio ni una aprobación de la rúbrica.
+
+- [x] Estructura visual de `Admin.jsx` y navegación entre cuatro pestañas.
+- [x] Interfaces base de Resumen, Productos, Categorías y Pedidos.
+- [x] Formularios de productos y categorías y apertura de sus modales.
+- [x] Preparación de `PedidoForm` y `ConfirmacionModal`.
+- [ ] Confirmar la creación y configuración de `adminService.js` en el repositorio.
+- [ ] Integrar la instancia Axios compartida, JWT y los endpoints reales.
+- [ ] Cargar métricas, inventario, categorías y pedidos reales; conectar buscadores y filtros.
+- [ ] Completar creación, edición, activación y desactivación de productos y categorías, y actualización de pedidos con las reglas del backend.
+- [ ] Implementar estados de carga, error y vacío en todas las consultas, así como bloqueo de envíos duplicados durante operaciones reales.
+- [ ] Integrar `AdminRoute.jsx` con la autenticación compartida y verificar autorización en el backend.
+- [ ] Revisar visualmente el panel en escritorio y móvil, accesibilidad, validaciones y comportamiento de los modales.
+- [ ] Revisar los cambios de la rama y preparar el Pull Request cuando la ruta esté protegida.
+
+La guía conserva los requisitos originales de evaluación; las casillas de la sección 9 no se marcan como cumplidas hasta comprobar la aplicación integrada.
