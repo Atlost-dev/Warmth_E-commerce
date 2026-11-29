@@ -93,15 +93,17 @@
 }
 
 .alertaError {
-    background: #fdecec;
-    color: #8f1d1d;
-    border: 1px solid #f5c2c2;
+    background: var(--p-surface);
+    color: var(--p-ink);
+    border: 1px solid var(--p-ink);
+    border-left: 3px solid var(--p-ink);
 }
 
 .alertaExito {
-    background: #eef6ee;
-    color: #1f5c2e;
-    border: 1px solid #c3e2c7;
+    background: var(--p-surface);
+    color: var(--p-ink);
+    border: 1px solid var(--p-accent);
+    border-left: 3px solid var(--p-accent);
 }
 
 /* Formulario */
@@ -202,7 +204,7 @@
 }
 
 .coincideError {
-    color: #8f1d1d;
+    color: var(--p-ink);
 }
 
 /* Lista de requisitos de contraseña */

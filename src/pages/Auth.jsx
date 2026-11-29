@@ -55,11 +55,10 @@ export default function Auth() {
     function cambiarModo(nuevoModo) {
         setError('');
         setMensaje('');
-        if (nuevoModo === 'registro') {
-            setSearchParams({ modo: 'registro' });
-        } else {
-            setSearchParams({});
-        }
+        setSearchParams(nuevoModo === 'registro' ? { modo: 'registro' } : {}, {
+            replace: true,
+            state: location.state,
+        });
     }
     const reglas = evaluarPassword(regPassword);
     const contrasenasCoinciden =
@@ -85,6 +84,7 @@ export default function Auth() {
             const msg =
                 err.response?.data?.mensaje ||
                 err.response?.data?.message ||
+                (!err.response && err.message) ||
                 'No se pudo iniciar sesión. Verifica tu correo y contraseña.';
             setError(msg);
         } finally {
@@ -148,7 +148,7 @@ export default function Auth() {
             } else {
                 setMensaje('Cuenta creada correctamente. Ahora puedes iniciar sesión.');
                 setLoginEmail(emailLimpio);
-                setSearchParams({});
+                setSearchParams({}, { replace: true, state: location.state });
             }
         } catch (err) {
             const msg =
