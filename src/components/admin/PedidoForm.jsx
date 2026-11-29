@@ -1,6 +1,12 @@
 import { useState } from 'react';
 import styles from './PedidoForm.module.css';
 
+const siguientesEstados = new Map([
+    ['Pendiente', 'Pagado'],
+    ['Pagado', 'Enviado'],
+    ['Enviado', 'Entregado']
+]);
+
 export default function PedidoForm({
     pedido = null,
     onCancelar,
@@ -8,19 +14,12 @@ export default function PedidoForm({
     guardando = false
 }) {
 
-    const [estado, setEstado] = useState(
-        pedido?.estado ?? ''
-    );
+    const [estado, setEstado] = useState('');
 
     const [error, setError] = useState('');
 
-    const estados = [
-        'Pendiente',
-        'Pagado',
-        'Enviado',
-        'Entregado',
-        'Cancelado'
-    ];
+    const siguienteEstado = siguientesEstados.get(pedido?.estado);
+    const estadoValido = Boolean(siguienteEstado) && estado === siguienteEstado;
 
     // Validar y actualizar el estado
     async function manejarEnvio(e) {
@@ -32,13 +31,8 @@ export default function PedidoForm({
             return;
         }
 
-        if (!estados.includes(estado)) {
-            setError('Selecciona un estado válido.');
-            return;
-        }
-
-        if (estado === pedido.estado) {
-            setError('Selecciona un estado diferente al actual.');
+        if (!estadoValido) {
+            setError('Selecciona el siguiente estado del pedido.');
             return;
         }
 
@@ -125,24 +119,17 @@ export default function PedidoForm({
                         setEstado(e.target.value);
                         setError('');
                     }}
-                    disabled={guardando}
+                    disabled={guardando || !siguienteEstado}
                     required
                 >
 
                     <option value="">
-                        Seleccionar estado
+                        {siguienteEstado ? 'Seleccionar estado' : 'Sin siguiente estado disponible'}
                     </option>
 
-                    {estados.map(opcion => (
-
-                        <option
-                            key={opcion}
-                            value={opcion}
-                        >
-                            {opcion}
-                        </option>
-
-                    ))}
+                    {siguienteEstado && (
+                        <option value={siguienteEstado}>{siguienteEstado}</option>
+                    )}
 
                 </select>
 
@@ -184,8 +171,7 @@ export default function PedidoForm({
                         guardando ||
                         !pedido ||
                         !onGuardar ||
-                        !estado ||
-                        estado === pedido.estado
+                        !estadoValido
                     }
                 >
                     {guardando
