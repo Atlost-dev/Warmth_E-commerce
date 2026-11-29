@@ -1,0 +1,121 @@
+.panel {
+    padding: 2rem;
+    border-radius: 20px;
+    background: var(--p-ink);
+    color: var(--p-bg);
+}
+
+.titulo {
+    margin: 0 0 1.5rem;
+    font-size: 1.45rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+}
+
+.envioBloque {
+    margin-bottom: 1.75rem;
+}
+
+.etiqueta {
+    display: block;
+    margin-bottom: 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(244, 244, 244, 0.55);
+}
+
+.barra {
+    display: grid;
+    grid-template-columns: repeat(20, 1fr);
+    gap: 4px;
+    margin-bottom: 0.4rem;
+}
+
+.segmento {
+    height: 14px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.14);
+    transition: background-color 0.2s ease;
+}
+
+.segmentoActivo {
+    background: var(--p-inv-accent);
+}
+
+.escala {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: rgba(244, 244, 244, 0.5);
+}
+
+.mensajeEnvio {
+    margin: 0;
+    font-size: 0.9rem;
+    color: rgba(244, 244, 244, 0.85);
+}
+
+.acento {
+    color: var(--p-inv-accent);
+    font-weight: 500;
+}
+
+.desglose {
+    margin: 0;
+    padding: 1.25rem 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+}
+
+.fila {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.95rem;
+}
+
+.fila dt {
+    color: rgba(244, 244, 244, 0.72);
+}
+
+.fila dd {
+    margin: 0;
+    font-weight: 500;
+}
+
+.filaTotal {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 1.25rem 0 0;
+}
+
+.filaTotal span {
+    font-size: 1rem;
+    color: rgba(244, 244, 244, 0.85);
+}
+
+.filaTotal strong {
+    font-size: 1.85rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+.extra {
+    margin-top: 1.75rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+@media (max-width: 680px) {
+    .panel {
+        padding: 1.5rem;
+    }
+}

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../../hooks/useAuth';
+import { useCart } from '../../hooks/useCart';
 import { desplazarA } from '../../utils/desplazar';
 import styles from './Header.module.css';
 
@@ -26,8 +27,7 @@ export default function Header() {
         navigate('/');
     }
 
-    // shortcut: contador fijo, conectar a CartContext cuando exista
-    const cantidadCarrito = 0;
+    const { cantidadTotal: cantidadCarrito } = useCart();
 
     return (
         <header className={styles.header}>

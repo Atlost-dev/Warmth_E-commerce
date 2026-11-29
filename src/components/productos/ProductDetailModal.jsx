@@ -1,24 +1,40 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import Modal from '../common/Modal';
-import { CLAVE_TOKEN } from '../../services/api';
+import { useAuth } from '../../hooks/useAuth';
+import { useCart } from '../../hooks/useCart';
 import { formatearPrecio } from '../../utils/formato';
 import styles from './ProductDetailModal.module.css';
 
 export default function ProductDetailModal({ producto, categoria, onCerrar }) {
     const navigate = useNavigate();
+    const { estaAutenticado } = useAuth();
+    const { agregarAlCarrito } = useCart();
     const disponible = producto.activo !== false && producto.stock > 0;
     const [cantidad, setCantidad] = useState(disponible ? 1 : 0);
+    const [agregando, setAgregando] = useState(false);
     const [aviso, setAviso] = useState('');
 
-    function agregar() {
-        if (!localStorage.getItem(CLAVE_TOKEN)) {
-            navigate('/auth');
+    async function agregar() {
+        if (!estaAutenticado) {
+            navigate('/auth', { state: { desde: '/' } });
             return;
         }
 
-        // shortcut: sin CartContext todavía; conectar a POST /carrito/items cuando exista
-        setAviso('El carrito estará disponible muy pronto.');
+        setAgregando(true);
+        setAviso('');
+        try {
+            await agregarAlCarrito(producto.id, cantidad);
+            setAviso('Producto agregado al carrito.');
+        } catch (err) {
+            const msg =
+                err.response?.data?.mensaje ||
+                err.response?.data?.message ||
+                'No se pudo agregar al carrito. Intenta de nuevo.';
+            setAviso(msg);
+        } finally {
+            setAgregando(false);
+        }
     }
 
     return (
@@ -53,7 +69,7 @@ export default function ProductDetailModal({ producto, categoria, onCerrar }) {
                             <button
                                 type="button"
                                 aria-label="Quitar uno"
-                                disabled={!disponible || cantidad <= 1}
+                                disabled={!disponible || agregando || cantidad <= 1}
                                 onClick={() => setCantidad((c) => Math.max(c - 1, 1))}
                             >
                                 −
@@ -62,7 +78,7 @@ export default function ProductDetailModal({ producto, categoria, onCerrar }) {
                             <button
                                 type="button"
                                 aria-label="Agregar uno"
-                                disabled={!disponible || cantidad >= producto.stock}
+                                disabled={!disponible || agregando || cantidad >= producto.stock}
                                 onClick={() => setCantidad((c) => Math.min(c + 1, producto.stock))}
                             >
                                 +
@@ -72,10 +88,10 @@ export default function ProductDetailModal({ producto, categoria, onCerrar }) {
                         <button
                             type="button"
                             className={styles.agregar}
-                            disabled={!disponible}
+                            disabled={!disponible || agregando}
                             onClick={agregar}
                         >
-                            Agregar al carrito
+                            {agregando ? 'Agregando...' : 'Agregar al carrito'}
                         </button>
                     </div>
 
