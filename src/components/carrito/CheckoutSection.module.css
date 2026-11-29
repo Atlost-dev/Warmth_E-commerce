@@ -1,0 +1,262 @@
+.checkout {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.bloque {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.etiqueta {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(244, 244, 244, 0.55);
+}
+
+.administrar {
+    font-size: 0.85rem;
+    color: rgba(244, 244, 244, 0.85);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.administrar:hover {
+    color: var(--p-inv-accent);
+}
+
+.estadoTexto {
+    margin: 0;
+    font-size: 0.88rem;
+    color: rgba(244, 244, 244, 0.7);
+}
+
+.cajaEstado {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 12px;
+}
+
+.botonSecundario {
+    padding: 0.5rem 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--p-bg);
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.botonSecundario:hover {
+    border-color: var(--p-inv-accent);
+    color: var(--p-inv-accent);
+}
+
+.sinDirecciones {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.9rem;
+    padding: 1.15rem;
+    border: 1px dashed rgba(255, 255, 255, 0.24);
+    border-radius: 12px;
+}
+
+.sinDirecciones p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: rgba(244, 244, 244, 0.78);
+}
+
+.botonAgregar {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.6rem 1.1rem;
+    border-radius: 8px;
+    background: var(--p-inv-accent);
+    color: var(--p-ink);
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 500;
+}
+
+.listaDirecciones {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.tarjetaDireccion {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.95rem 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.tarjetaActiva {
+    border-color: var(--p-inv-accent);
+    background: rgba(201, 147, 95, 0.08);
+}
+
+.radioOculto {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.indicadorRadio {
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(244, 244, 244, 0.45);
+    flex-shrink: 0;
+    position: relative;
+}
+
+.tarjetaActiva .indicadorRadio {
+    border-color: var(--p-inv-accent);
+}
+
+.tarjetaActiva .indicadorRadio::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    background: var(--p-inv-accent);
+}
+
+.datosDireccion {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+}
+
+.filaTitulo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.95rem;
+    color: var(--p-bg);
+}
+
+.badge {
+    padding: 0.15rem 0.45rem;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.12);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(244, 244, 244, 0.75);
+}
+
+.linea {
+    font-size: 0.83rem;
+    color: rgba(244, 244, 244, 0.62);
+}
+
+.metodos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.6rem;
+}
+
+.metodo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.85rem 0.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 10px;
+    background: transparent;
+    color: rgba(244, 244, 244, 0.8);
+    font-size: 0.82rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.metodo:hover {
+    border-color: rgba(255, 255, 255, 0.35);
+}
+
+.metodoActivo {
+    border-color: var(--p-inv-accent);
+    background: rgba(201, 147, 95, 0.1);
+    color: var(--p-bg);
+}
+
+.alerta {
+    margin: 0;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--p-inv-accent);
+    border-radius: 10px;
+    background: rgba(201, 147, 95, 0.12);
+    color: var(--p-bg);
+    font-size: 0.86rem;
+}
+
+.botonConfirmar {
+    width: 100%;
+    height: 48px;
+    border: none;
+    border-radius: 10px;
+    background: var(--p-inv-accent);
+    color: var(--p-ink);
+    font-size: 0.96rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s ease, opacity 0.2s ease;
+}
+
+.botonConfirmar:hover:not(:disabled) {
+    transform: translateY(-2px);
+}
+
+.botonConfirmar:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.nota {
+    margin: -0.75rem 0 0;
+    text-align: center;
+    font-size: 0.78rem;
+    color: rgba(244, 244, 244, 0.5);
+}
+
+@media (max-width: 680px) {
+    .metodos {
+        grid-template-columns: 1fr;
+    }
+
+    .metodo {
+        flex-direction: row;
+        justify-content: flex-start;
+        padding: 0.85rem 1rem;
+        gap: 0.75rem;
+    }
+}
