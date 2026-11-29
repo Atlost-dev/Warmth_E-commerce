@@ -4,9 +4,10 @@ import Footer from './components/common/Footer'
 import Home from './pages/Home'
 import Auth from './pages/Auth'
 import Admin from './pages/Admin'
+import NotFound from './pages/NotFound'
 import AdminRoute from './routes/AdminRoute'
 
-// Faltan Carrito, MiCuenta y NotFound; se agregan conforme se creen.
+// Faltan Carrito y MiCuenta; se agregan conforme se creen.
 function App() {
   return (
     <>
@@ -22,6 +23,7 @@ function App() {
             </AdminRoute>
           }
         />
+        <Route path="*" element={<NotFound />} />
       </Routes>
       <Footer />
     </>
