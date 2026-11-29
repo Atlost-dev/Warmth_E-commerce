@@ -82,6 +82,23 @@
     transform: translateY(0);
 }
 
+.cerrarSesion {
+    padding: 9px 18px;
+    border: 1px solid #ffffff3d;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--p-bg);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+}
+
+.cerrarSesion:hover {
+    border-color: var(--p-inv-accent);
+    color: var(--p-inv-accent);
+}
+
 .carrito {
     position: relative;
     display: grid;

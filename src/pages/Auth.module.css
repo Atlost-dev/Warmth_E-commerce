@@ -1,8 +1,7 @@
 .pagina {
     display: grid;
     grid-template-columns: minmax(300px, 42%) 1fr;
-    min-height: calc(100svh - 68px);
-    padding-top: 68px;
+    min-height: calc(100svh - 72px);
     background: var(--p-bg);
 }
 

@@ -1,11 +1,14 @@
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
+import { useAuth } from '../../hooks/useAuth';
 import { desplazarA } from '../../utils/desplazar';
 import styles from './Header.module.css';
 
 export default function Header() {
     const [menuAbierto, setMenuAbierto] = useState(false);
     const { pathname } = useLocation();
+    const navigate = useNavigate();
+    const { estaAutenticado, esAdmin, cerrarSesion } = useAuth();
     const cerrarMenu = () => setMenuAbierto(false);
 
     // En la portada se desplaza con animación (id null = arriba); desde otra página navega normal
@@ -15,6 +18,12 @@ export default function Header() {
 
         e.preventDefault();
         desplazarA(id);
+    }
+
+    function manejarCerrarSesion() {
+        cerrarSesion();
+        cerrarMenu();
+        navigate('/');
     }
 
     // shortcut: contador fijo, conectar a CartContext cuando exista
@@ -43,15 +52,39 @@ export default function Header() {
                     <a href="/#sobre-nosotros" className={styles.seccion} onClick={(e) => irASeccion(e, 'sobre-nosotros')}>
                         Sobre nosotros
                     </a>
-                    <Link to="/auth" className={styles.enlace} onClick={cerrarMenu}>
-                        Iniciar sesión
-                    </Link>
+
+                    {estaAutenticado ? (
+                        <>
+                            <Link to="/mi-cuenta" className={styles.enlace} onClick={cerrarMenu}>
+                                Mi cuenta
+                            </Link>
+                            {esAdmin && (
+                                <Link to="/admin" className={styles.seccion} onClick={cerrarMenu}>
+                                    Admin
+                                </Link>
+                            )}
+                        </>
+                    ) : (
+                        <Link to="/auth" className={styles.enlace} onClick={cerrarMenu}>
+                            Iniciar sesión
+                        </Link>
+                    )}
                 </nav>
 
                 <div className={styles.acciones}>
-                    <Link to="/auth?modo=registro" className={styles.registrarse} onClick={cerrarMenu}>
-                        Registrarse
-                    </Link>
+                    {estaAutenticado ? (
+                        <button
+                            type="button"
+                            className={styles.cerrarSesion}
+                            onClick={manejarCerrarSesion}
+                        >
+                            Cerrar sesión
+                        </button>
+                    ) : (
+                        <Link to="/auth?modo=registro" className={styles.registrarse} onClick={cerrarMenu}>
+                            Registrarse
+                        </Link>
+                    )}
 
                     <Link
                         to="/carrito"
