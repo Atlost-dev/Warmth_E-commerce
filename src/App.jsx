@@ -5,10 +5,11 @@ import Home from './pages/Home';
 import Auth from './pages/Auth';
 import Carrito from './pages/Carrito';
 import Admin from './pages/Admin';
+import NotFound from './pages/NotFound';
 import PrivateRoute from './routes/PrivateRoute';
 import AdminRoute from './routes/AdminRoute';
 
-// Faltan MiCuenta y NotFound; se agregan conforme se creen.
+// Falta MiCuenta; se agrega conforme se cree.
 function App() {
   return (
     <>
@@ -32,6 +33,7 @@ function App() {
             </AdminRoute>
           }
         />
+        <Route path="*" element={<NotFound />} />
       </Routes>
       <Footer />
     </>

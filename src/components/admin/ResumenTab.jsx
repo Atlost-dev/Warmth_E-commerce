@@ -42,30 +42,20 @@ export default function ResumenTab() {
                 </div>
 
                 <div className={styles.tablaContainer}>
-                    <table className={styles.tabla}>
-
-                        <thead>
-                            <tr>
-                                <th>Producto</th>
-                                <th>Categoría</th>
-                                <th>Stock</th>
-                                <th>Precio</th>
-                                <th>Estado</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            <tr>
-                                <td
-                                    colSpan={5}
-                                    className={styles.sinDatos}
-                                >
-                                    Pendiente de conexión con la API.
-                                </td>
-                            </tr>
-                        </tbody>
-
-                    </table>
+                    <div className={styles.tablaScroll}>
+                        <table className={styles.tabla}>
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th>Categoría</th>
+                                    <th>Stock</th>
+                                    <th>Precio</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                    <p className={styles.sinDatos}>Pendiente de conexión con la API.</p>
                 </div>
 
             </section>

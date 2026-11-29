@@ -138,10 +138,14 @@
 /* Contenedor de tabla */
 .tablaContainer {
     width: 100%;
-    overflow-x: auto;
+    overflow: hidden;
     border: 1px solid #d4d4d4;
     border-radius: 16px;
     box-sizing: border-box;
+}
+
+.tablaScroll {
+    overflow-x: auto;
 }
 
 /* Tabla */
@@ -169,7 +173,9 @@
 }
 
 /* Mensaje provisional */
-.tabla td.sinDatos {
+.sinDatos {
+    margin: 0;
+    border-top: 1px solid #d4d4d4;
     padding: 60px 20px;
     text-align: center;
 }
