@@ -310,7 +310,7 @@ El panel mantiene una sola ruta (`/admin`), con navegación horizontal mediante 
 
 El componente compartido `Modal.jsx` utiliza el elemento HTML `dialog`, con las propiedades `abierto`, `onCerrar`, `children` y `ancho` (opcional, por defecto `1000px`). Incluye cierre por X, fondo y Escape, desplazamiento interno y fondo oscurecido. El formulario de categorías y el de pedidos usan un ancho máximo de `600px`; la confirmación usa `500px`. Su integración definitiva deberá coordinarse con los demás integrantes.
 
-**Estado actual:** las interfaces y formularios están preparados; las tablas no contienen registros simulados, las métricas muestran marcadores de ausencia de datos y los guardados permanecen deshabilitados mientras no exista la integración con la API. Los filtros y buscadores conservan su estado visual, pero todavía no consultan registros. La ruta `/admin` se registró provisionalmente sin guardián para pruebas locales; debe protegerse antes de fusionar o desplegar el módulo.
+**Estado actual:** las interfaces y formularios están preparados; las tablas no contienen registros simulados, las métricas muestran marcadores de ausencia de datos y los guardados permanecen deshabilitados mientras no exista la integración con la API. Los filtros y buscadores conservan su estado visual, pero todavía no consultan registros. La ruta `/admin` usa `AdminRoute` y el inicio de sesión compartido en `/auth`. La autorización en el backend se verificará cuando exista la API.
 
 #### 6. Página 404 (`*`) — Pública
 
@@ -396,13 +396,17 @@ Registro del avance comunicado durante el desarrollo de la rama de administraci�
 - [x] Interfaces base de Resumen, Productos, Categorías y Pedidos.
 - [x] Formularios de productos y categorías y apertura de sus modales.
 - [x] Preparación de `PedidoForm` y `ConfirmacionModal`.
-- [ ] Confirmar la creación y configuración de `adminService.js` en el repositorio.
-- [ ] Integrar la instancia Axios compartida, JWT y los endpoints reales.
+- [x] Ajustar el aviso de conexión en Resumen y Productos para que se mantenga visible en móvil.
+- [x] Limitar el selector de pedidos al siguiente estado de la secuencia.
+- [ ] Confirmar con el backend desde qué estados puede cancelar un pedido el administrador.
+- [x] Crear `adminService.js` con la instancia compartida de Axios para resumen y pedidos.
+- [ ] Configurar la URL de la API y verificar los endpoints reales de administración y sus contratos con el backend.
 - [ ] Cargar métricas, inventario, categorías y pedidos reales; conectar buscadores y filtros.
 - [ ] Completar creación, edición, activación y desactivación de productos y categorías, y actualización de pedidos con las reglas del backend.
 - [ ] Implementar estados de carga, error y vacío en todas las consultas, así como bloqueo de envíos duplicados durante operaciones reales.
-- [ ] Integrar `AdminRoute.jsx` con la autenticación compartida y verificar autorización en el backend.
+- [x] Integrar `AdminRoute.jsx` con la autenticación compartida.
+- [ ] Verificar la autorización en el backend.
 - [ ] Revisar visualmente el panel en escritorio y móvil, accesibilidad, validaciones y comportamiento de los modales.
-- [ ] Revisar los cambios de la rama y preparar el Pull Request cuando la ruta esté protegida.
+- [x] Fusionar el avance inicial de administración mediante el PR #1.
 
 La guía conserva los requisitos originales de evaluación; las casillas de la sección 9 no se marcan como cumplidas hasta comprobar la aplicación integrada.

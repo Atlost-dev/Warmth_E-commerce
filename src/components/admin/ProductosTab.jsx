@@ -121,36 +121,25 @@ export default function ProductosTab() {
             {/* Tabla de productos */}
             <div className={styles.tablaContainer}>
 
-                <table className={styles.tabla}>
-
-                    <thead>
-                        <tr>
-                            <th>Producto</th>
-                            <th>Categoría</th>
-                            <th>Precio</th>
-                            <th>Stock</th>
-                            <th>Estado</th>
-                            <th>Destacado</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        <tr>
-                            <td
-                                colSpan={7}
-                                className={styles.sinDatos}
-                            >
-                                <h3>Catálogo de productos</h3>
-
-                                <p>
-                                    Pendiente de conexión con la API.
-                                </p>
-                            </td>
-                        </tr>
-                    </tbody>
-
-                </table>
+                <div className={styles.tablaScroll}>
+                    <table className={styles.tabla}>
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Categoría</th>
+                                <th>Precio</th>
+                                <th>Stock</th>
+                                <th>Estado</th>
+                                <th>Destacado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                    </table>
+                </div>
+                <div className={styles.sinDatos}>
+                    <h3>Catálogo de productos</h3>
+                    <p>Pendiente de conexión con la API.</p>
+                </div>
 
             </div>
             <Modal
