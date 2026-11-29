@@ -6,6 +6,7 @@ import ProductCard from '../components/productos/ProductCard';
 import ProductDetailModal from '../components/productos/ProductDetailModal';
 import { obtenerProductos } from '../services/productosService';
 import { obtenerCategorias } from '../services/categoriasService';
+import { desplazarA } from '../utils/desplazar';
 import styles from './Home.module.css';
 
 // Compara sin mayúsculas ni acentos: "audifonos" encuentra "Audífonos"
@@ -23,11 +24,16 @@ export default function Home() {
     const [seleccionado, setSeleccionado] = useState(null);
     const { hash } = useLocation();
 
-    // Al llegar desde otra página (p. ej. el logo desde /carrito) se empieza arriba;
-    // con /#seccion el navegador ya baja solo.
     useEffect(() => {
         if (!hash) window.scrollTo(0, 0);
     }, [hash]);
+
+    useEffect(() => {
+        if (cargando) return;
+        if (hash === '#catalogo' || hash === '#sobre-nosotros') {
+            desplazarA(hash.slice(1));
+        }
+    }, [hash, cargando]);
 
     useEffect(() => {
         let vigente = true;
