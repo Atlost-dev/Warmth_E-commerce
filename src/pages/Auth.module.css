@@ -1,0 +1,325 @@
+.pagina {
+    display: grid;
+    grid-template-columns: minmax(300px, 42%) 1fr;
+    min-height: calc(100svh - 72px);
+    background: var(--p-bg);
+}
+
+/* Panel izquierdo oscuro */
+.panelMarca {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(2.5rem, 6vw, 4.5rem);
+    background: var(--p-ink);
+    color: var(--p-bg);
+}
+
+.monograma {
+    font-size: clamp(4.5rem, 8vw, 7.5rem);
+    font-weight: 700;
+    font-stretch: 125%;
+    line-height: 1;
+    color: var(--p-inv-accent);
+    user-select: none;
+}
+
+.marcaTexto {
+    max-width: 340px;
+}
+
+.lema {
+    margin: 0 0 1rem;
+    font-size: clamp(1.25rem, 2vw, 1.65rem);
+    font-weight: 400;
+    line-height: 1.35;
+    color: var(--p-bg);
+}
+
+.envio {
+    margin: 0;
+    font-size: 0.9rem;
+    color: rgba(244, 244, 244, 0.55);
+}
+
+/* Panel derecho con el formulario */
+.panelFormulario {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(2rem, 5vw, 4rem) 1.5rem;
+}
+
+.contenedor {
+    width: 100%;
+    max-width: 470px;
+}
+
+/* Pestañas tipo píldora */
+.selectorModo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 4px;
+    margin-bottom: 2rem;
+    border-radius: 999px;
+    background: var(--p-surface);
+}
+
+.tab {
+    padding: 0.7rem 1rem;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--p-muted);
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.tabActiva {
+    background: #ffffff;
+    color: var(--p-ink);
+    box-shadow: 0 1px 3px rgba(17, 17, 17, 0.08);
+}
+
+/* Mensajes */
+.alertaError,
+.alertaExito {
+    margin: 0 0 1.25rem;
+    padding: 0.8rem 1rem;
+    border-radius: 10px;
+    font-size: 0.9rem;
+}
+
+.alertaError {
+    background: var(--p-surface);
+    color: var(--p-ink);
+    border: 1px solid var(--p-ink);
+    border-left: 3px solid var(--p-ink);
+}
+
+.alertaExito {
+    background: var(--p-surface);
+    color: var(--p-ink);
+    border: 1px solid var(--p-accent);
+    border-left: 3px solid var(--p-accent);
+}
+
+/* Formulario */
+.formulario {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+}
+
+.encabezado h1 {
+    margin: 0 0 0.35rem;
+    font-size: clamp(1.8rem, 3vw, 2.25rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--p-ink);
+}
+
+.encabezado p {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--p-muted);
+}
+
+.filaDoble {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.85rem;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.campo label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--p-ink);
+}
+
+.campo input {
+    width: 100%;
+    height: 44px;
+    padding: 0 0.9rem;
+    border: 1px solid #d4d4d4;
+    border-radius: 8px;
+    background: #ffffff;
+    color: var(--p-ink);
+    font-size: 0.95rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.campo input:focus {
+    outline: none;
+    border-color: var(--p-accent);
+    box-shadow: 0 0 0 3px rgba(122, 74, 43, 0.14);
+}
+
+.inputPassword {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.inputPassword input {
+    padding-right: 2.75rem;
+}
+
+.botonOjo {
+    position: absolute;
+    right: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--p-muted);
+    cursor: pointer;
+}
+
+.botonOjo:hover {
+    color: var(--p-ink);
+}
+
+.coincideOk,
+.coincideError {
+    margin: -0.5rem 0 0;
+    font-size: 0.82rem;
+    font-weight: 500;
+}
+
+.coincideOk {
+    color: var(--p-accent);
+}
+
+.coincideError {
+    color: var(--p-ink);
+}
+
+/* Lista de requisitos de contraseña */
+.listaReglas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.45rem 1rem;
+    margin: 0.25rem 0 0.5rem;
+    padding: 0;
+    list-style: none;
+    font-size: 0.82rem;
+    color: var(--p-muted);
+}
+
+.listaReglas li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.punto {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 1.5px solid #b5b5b5;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.reglaCumplida {
+    color: var(--p-accent);
+    font-weight: 500;
+}
+
+.reglaCumplida .punto {
+    background: var(--p-accent);
+    border-color: var(--p-accent);
+}
+
+/* Botón principal */
+.botonPrincipal {
+    width: 100%;
+    height: 48px;
+    margin-top: 0.25rem;
+    border: none;
+    border-radius: 8px;
+    background: var(--p-accent);
+    color: #ffffff;
+    font-size: 0.98rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 0.15s ease, opacity 0.2s ease;
+}
+
+.botonPrincipal:hover:not(:disabled) {
+    transform: translateY(-2px);
+}
+
+.botonPrincipal:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.cambioEnlace {
+    margin: 0.25rem 0 0;
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--p-muted);
+}
+
+.enlaceBoton {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--p-ink);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+/* Responsivo (móvil, captura 08) */
+@media (max-width: 860px) {
+    .pagina {
+        grid-template-columns: 1fr;
+        min-height: auto;
+    }
+
+    .panelMarca {
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 1.25rem;
+        padding: 1.25rem 1.5rem;
+    }
+
+    .monograma {
+        font-size: 2.75rem;
+    }
+
+    .lema {
+        margin: 0;
+        font-size: 0.98rem;
+    }
+
+    .envio {
+        display: none;
+    }
+
+    .panelFormulario {
+        padding: 1.75rem 1.25rem 3rem;
+    }
+
+    .filaDoble,
+    .listaReglas {
+        grid-template-columns: 1fr;
+    }
+}
