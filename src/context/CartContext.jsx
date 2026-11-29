@@ -23,13 +23,14 @@ function obtenerPrecioItem(item) {
 }
 
 export function CartProvider({ children }) {
-    const { estaAutenticado } = useAuth();
+    const { estaAutenticado, esAdmin } = useAuth();
+    const puedeUsarCarrito = estaAutenticado && !esAdmin;
     const [items, setItems] = useState([]);
     const [cargando, setCargando] = useState(false);
     const [error, setError] = useState('');
 
-    const cargarCarrito = useCallback(async () => {
-        if (!estaAutenticado) {
+    const cargarCarrito = useCallback(async (signal) => {
+        if (!puedeUsarCarrito) {
             setItems([]);
             setError('');
             setCargando(false);
@@ -40,52 +41,38 @@ export function CartProvider({ children }) {
         setError('');
         try {
             const data = await obtenerCarrito();
-            setItems(extraerItems(data));
+            if (!signal?.cancelado) {
+                setItems(extraerItems(data));
+            }
         } catch (err) {
-            const msg =
-                err.response?.data?.mensaje ||
-                err.response?.data?.message ||
-                'No se pudo cargar tu carrito. Intenta de nuevo.';
-            setError(msg);
+            if (!signal?.cancelado) {
+                const msg =
+                    err.response?.data?.mensaje ||
+                    err.response?.data?.message ||
+                    'No se pudo cargar tu carrito. Intenta de nuevo.';
+                setError(msg);
+            }
         } finally {
-            setCargando(false);
-        }
-    }, [estaAutenticado]);
-
-    useEffect(() => {
-        if (!estaAutenticado) return;
-
-        let cancelado = false;
-
-        async function iniciar() {
-            setCargando(true);
-            setError('');
-            try {
-                const data = await obtenerCarrito();
-                if (!cancelado) {
-                    setItems(extraerItems(data));
-                }
-            } catch (err) {
-                if (!cancelado) {
-                    const msg =
-                        err.response?.data?.mensaje ||
-                        err.response?.data?.message ||
-                        'No se pudo cargar tu carrito. Intenta de nuevo.';
-                    setError(msg);
-                }
-            } finally {
-                if (!cancelado) {
-                    setCargando(false);
-                }
+            if (!signal?.cancelado) {
+                setCargando(false);
             }
         }
+    }, [puedeUsarCarrito]);
 
-        iniciar();
+    useEffect(() => {
+        if (!puedeUsarCarrito) return;
+
+        const signal = { cancelado: false };
+        Promise.resolve().then(() => {
+            if (!signal.cancelado) {
+                cargarCarrito(signal);
+            }
+        });
 
         return () => {
-            cancelado = true;
+            signal.cancelado = true;
         };
-    }, [estaAutenticado]);
+    }, [puedeUsarCarrito, cargarCarrito]);
 
     async function agregarAlCarrito(productoId, cantidad = 1) {
         const data = await agregarItemCarrito(productoId, cantidad);
@@ -129,7 +116,7 @@ export function CartProvider({ children }) {
         setError('');
     }
 
-    const itemsActivos = estaAutenticado ? items : [];
+    const itemsActivos = puedeUsarCarrito ? items : [];
     const cantidadTotal = itemsActivos.reduce(
         (acum, item) => acum + Number(item.cantidad || 0),
         0
@@ -147,8 +134,8 @@ export function CartProvider({ children }) {
         subtotal,
         costoEnvio,
         total,
-        cargando: estaAutenticado ? cargando : false,
-        error: estaAutenticado ? error : '',
+        cargando: puedeUsarCarrito ? cargando : false,
+        error: puedeUsarCarrito ? error : '',
         cargarCarrito,
         agregarAlCarrito,
         actualizarCantidad,

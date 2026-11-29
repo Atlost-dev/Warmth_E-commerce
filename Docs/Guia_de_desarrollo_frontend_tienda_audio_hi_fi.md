@@ -273,7 +273,7 @@ Para optimizar los tiempos de desarrollo cumpliendo con el 100% de la rúbrica, 
 - **Listado del carrito:** Muestra los equipos guardados en la API (se conservan al cerrar sesión), permitiendo aumentar/disminuir cantidades (sin superar el `stock`) y eliminar artículos.
 - **Resumen de costos:** Muestra subtotal, costo de envío (\$99 si es menor a \$999; gratis desde \$999) y total.
 - **Bloque de Checkout integrado:** En la misma pantalla (en una columna lateral en escritorio o debajo en móvil), el cliente selecciona una de sus direcciones guardadas (con enlace rápido a `/mi-cuenta` si no tiene ninguna), elige el método de pago simulado (_Tarjeta_, _Transferencia_ o _Pago contra entrega_) y confirma el pedido.
-- Al confirmar, la API crea el pedido, descuenta el stock y vacía el carrito; el frontend refresca el `CartContext` y redirige a `/mi-cuenta` (pestaña de pedidos).
+- Al confirmar, la API crea el pedido, descuenta el stock y vacía el carrito; el frontend limpia el `CartContext` y muestra la pantalla de confirmación con el folio del pedido y enlaces a `/mi-cuenta` (_Ver mis pedidos_) y al catálogo.
 
 #### 4. Mi Cuenta (`/mi-cuenta`) — Protegida (Sesión requerida)
 

@@ -36,17 +36,18 @@ export default function Carrito() {
     const [direccionId, setDireccionId] = useState('');
     const [metodoPago, setMetodoPago] = useState('Tarjeta');
 
-    const [itemProcesandoId, setItemProcesandoId] = useState(null);
+    const [itemsProcesando, setItemsProcesando] = useState([]);
     const [errorAccion, setErrorAccion] = useState('');
     const [confirmando, setConfirmando] = useState(false);
     const [errorPedido, setErrorPedido] = useState('');
     const [pedidoConfirmado, setPedidoConfirmado] = useState(null);
 
-    const cargarDirecciones = useCallback(async () => {
+    const cargarDirecciones = useCallback(async (signal) => {
         setCargandoDirecciones(true);
         setErrorDirecciones('');
         try {
             const data = await obtenerDirecciones();
+            if (signal?.cancelado) return;
             const lista = Array.isArray(data) ? data : data?.direcciones || [];
             setDirecciones(lista);
             setDireccionId((actual) => {
@@ -56,52 +57,35 @@ export default function Carrito() {
                 return elegirDireccionInicial(lista);
             });
         } catch (err) {
+            if (signal?.cancelado) return;
             const msg =
                 err.response?.data?.mensaje ||
                 err.response?.data?.message ||
                 'No pudimos cargar tus direcciones.';
             setErrorDirecciones(msg);
         } finally {
-            setCargandoDirecciones(false);
+            if (!signal?.cancelado) {
+                setCargandoDirecciones(false);
+            }
         }
     }, []);
 
     useEffect(() => {
-        let cancelado = false;
-
-        async function iniciar() {
-            setCargandoDirecciones(true);
-            setErrorDirecciones('');
-            try {
-                const data = await obtenerDirecciones();
-                if (cancelado) return;
-                const lista = Array.isArray(data) ? data : data?.direcciones || [];
-                setDirecciones(lista);
-                setDireccionId(elegirDireccionInicial(lista));
-            } catch (err) {
-                if (cancelado) return;
-                const msg =
-                    err.response?.data?.mensaje ||
-                    err.response?.data?.message ||
-                    'No pudimos cargar tus direcciones.';
-                setErrorDirecciones(msg);
-            } finally {
-                if (!cancelado) {
-                    setCargandoDirecciones(false);
-                }
+        const signal = { cancelado: false };
+        Promise.resolve().then(() => {
+            if (!signal.cancelado) {
+                cargarDirecciones(signal);
             }
-        }
-
-        iniciar();
+        });
 
         return () => {
-            cancelado = true;
+            signal.cancelado = true;
         };
-    }, []);
+    }, [cargarDirecciones]);
 
     async function manejarCambiarCantidad(itemId, nuevaCantidad) {
         setErrorAccion('');
-        setItemProcesandoId(itemId);
+        setItemsProcesando((previos) => [...previos, itemId]);
         try {
             await actualizarCantidad(itemId, nuevaCantidad);
         } catch (err) {
@@ -111,13 +95,13 @@ export default function Carrito() {
                 'No se pudo actualizar la cantidad. Revisa el stock disponible.';
             setErrorAccion(msg);
         } finally {
-            setItemProcesandoId(null);
+            setItemsProcesando((previos) => previos.filter((id) => id !== itemId));
         }
     }
 
     async function manejarEliminar(itemId) {
         setErrorAccion('');
-        setItemProcesandoId(itemId);
+        setItemsProcesando((previos) => [...previos, itemId]);
         try {
             await eliminarItem(itemId);
         } catch (err) {
@@ -127,7 +111,7 @@ export default function Carrito() {
                 'No se pudo eliminar el producto del carrito.';
             setErrorAccion(msg);
         } finally {
-            setItemProcesandoId(null);
+            setItemsProcesando((previos) => previos.filter((id) => id !== itemId));
         }
     }
 
@@ -148,7 +132,7 @@ export default function Carrito() {
             const folio =
                 respuesta?.folio ||
                 respuesta?.pedido?.folio ||
-                (respuesta?.id ? `W-${String(respuesta.id).padStart(6, '0')}` : 'Confirmado');
+                (respuesta?.id ? `W-${String(respuesta.id).padStart(6, '0')}` : '');
             const totalFinal = Number(respuesta?.total ?? respuesta?.pedido?.total ?? total);
 
             setPedidoConfirmado({
@@ -193,7 +177,9 @@ export default function Carrito() {
                     <span className={styles.iconoConfirmado} aria-hidden="true">
                         ✓
                     </span>
-                    <span className={styles.folio}>Folio {pedidoConfirmado.folio}</span>
+                    {pedidoConfirmado.folio && (
+                        <span className={styles.folio}>Folio {pedidoConfirmado.folio}</span>
+                    )}
                     <h2>Pedido confirmado</h2>
                     <p>
                         {formatearPrecio(pedidoConfirmado.total)} con{' '}
@@ -282,7 +268,7 @@ export default function Carrito() {
                             <CartItem
                                 key={item.id}
                                 item={item}
-                                procesando={itemProcesandoId === item.id}
+                                procesando={itemsProcesando.includes(item.id)}
                                 onCambiarCantidad={manejarCambiarCantidad}
                                 onEliminar={manejarEliminar}
                             />
