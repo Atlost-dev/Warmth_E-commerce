@@ -1,0 +1,169 @@
+.pagina {
+    background: var(--p-ink);
+    color: var(--p-bg);
+}
+
+/* Mismo ancho y márgenes que la barra del Header, para que los bordes coincidan */
+.contenido {
+    display: flex;
+    flex-direction: column;
+    max-width: 1440px;
+    min-height: calc(100svh - 72px);
+    margin: 0 auto;
+    padding: 48px 80px 40px;
+}
+
+.etiqueta,
+.franja {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: rgba(244, 244, 244, 0.55);
+}
+
+.etiqueta {
+    margin: 0;
+}
+
+.centro {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 64px 0;
+}
+
+/* "4 W 4": la W ocupa el lugar del 0 */
+.numero {
+    display: flex;
+    align-items: center;
+    gap: 0.04em;
+    margin: 0 0 0 -0.06em;
+    font-size: clamp(8.5rem, 26vw, 24rem);
+    font-weight: 700;
+    font-stretch: 125%;
+    line-height: 0.8;
+    letter-spacing: -0.04em;
+    user-select: none;
+    animation: entrar 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* La W va a 0.55 del tamaño de los 4; el cuadro se mide en esa em (1.5em ≈ 0.82 de un 4) */
+.icono {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 1.5em;
+    height: 1.5em;
+    margin: 0 0.1em;
+    border: 1px solid #ffffff26;
+    border-radius: 0.36em;
+    background: #1e1e1e;
+    color: var(--p-inv-accent);
+    font-size: 0.55em;
+    letter-spacing: 0;
+}
+
+.mensaje {
+    max-width: 34ch;
+    margin: 56px 0 40px;
+    font-size: clamp(1.15rem, 1.8vw, 1.5rem);
+    line-height: 1.4;
+    color: rgba(244, 244, 244, 0.8);
+    animation: entrar 0.7s 0.12s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    animation: entrar 0.7s 0.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.primario,
+.secundario {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 28px;
+    border-radius: 6px;
+    font-size: 17px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: transform 0.2s, filter 0.2s, border-color 0.2s;
+}
+
+.primario {
+    background: var(--p-inv-accent);
+    color: var(--p-ink);
+}
+
+.secundario {
+    border: 1px solid #ffffff3d;
+    color: var(--p-bg);
+}
+
+.primario:hover,
+.secundario:hover {
+    transform: translateY(-2px);
+}
+
+.primario:hover {
+    filter: brightness(1.08);
+}
+
+.secundario:hover {
+    border-color: var(--p-bg);
+}
+
+.primario:active,
+.secundario:active {
+    transform: translateY(0);
+}
+
+.primario:focus-visible,
+.secundario:focus-visible {
+    outline: 2px solid var(--p-inv-accent);
+    outline-offset: 3px;
+}
+
+.franja {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px 24px;
+}
+
+.franja p {
+    margin: 0;
+}
+
+@keyframes entrar {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+}
+
+@media (max-width: 760px) {
+    .contenido {
+        padding: 32px 24px;
+    }
+
+    .numero {
+        font-size: clamp(6rem, 30vw, 10rem);
+    }
+
+    .mensaje {
+        margin: 32px 0 28px;
+    }
+
+    .acciones {
+        flex-direction: column;
+    }
+
+    .franja {
+        flex-direction: column;
+    }
+}

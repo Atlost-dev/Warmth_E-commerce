@@ -1,0 +1,194 @@
+.header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background-color: var(--p-ink);
+    color: var(--p-bg);
+    border-bottom: 1px solid #ffffff1f;
+}
+
+.barra {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 80px;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: 500;
+    color: inherit;
+    text-decoration: none;
+    letter-spacing: -0.3px;
+    margin-right: 56px;
+}
+
+.menu {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+}
+
+.seccion,
+.enlace {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: inherit;
+    text-decoration: none;
+    font-size: 15px;
+    background: linear-gradient(currentColor, currentColor) left calc(50% + 12px) / 0 1px no-repeat;
+    transition: color 0.2s, background-size 0.25s;
+}
+
+.enlace {
+    margin-left: auto;
+}
+
+/* Subrayado que se dibuja al pasar el mouse */
+.seccion:hover,
+.enlace:hover {
+    color: var(--p-inv-accent);
+    background-size: 100% 1px;
+}
+
+.acciones {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.registrarse {
+    padding: 10px 24px;
+    border-radius: 6px;
+    background-color: var(--p-inv-accent);
+    color: var(--p-ink);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+    transition: transform 0.2s, filter 0.2s;
+}
+
+.registrarse:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.08);
+}
+
+.registrarse:active {
+    transform: translateY(0);
+}
+
+.cerrarSesion {
+    padding: 9px 18px;
+    border: 1px solid #ffffff3d;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--p-bg);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+}
+
+.cerrarSesion:hover {
+    border-color: var(--p-inv-accent);
+    color: var(--p-inv-accent);
+}
+
+.carrito {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    color: inherit;
+}
+
+.contador {
+    position: absolute;
+    top: -4px;
+    right: -6px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background-color: var(--p-inv-accent);
+    color: var(--p-ink);
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 16px;
+    text-align: center;
+}
+
+.hamburguesa {
+    display: none;
+}
+
+@media (max-width: 760px) {
+    .logo {
+        margin-right: 0;
+    }
+
+    .barra {
+        padding: 0 24px;
+        height: 56px;
+        gap: 0;
+        justify-content: space-between;
+    }
+
+    .acciones {
+        gap: 16px;
+    }
+
+    .registrarse {
+        padding: 8px 14px;
+        font-size: 14px;
+    }
+
+    .hamburguesa {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 6px;
+        width: 44px;
+        height: 44px;
+        padding: 0 12px;
+        border: 1px solid #ffffff3d;
+        border-radius: 8px;
+        background: none;
+        cursor: pointer;
+    }
+
+    .hamburguesa span {
+        height: 1.5px;
+        background-color: var(--p-bg);
+    }
+
+    .menu {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding: 8px 24px 16px;
+        background-color: var(--p-ink);
+        border-bottom: 1px solid #ffffff1f;
+    }
+
+    .menuAbierto {
+        display: flex;
+    }
+
+    .seccion,
+    .enlace {
+        margin: 0;
+        padding: 12px 0;
+    }
+}

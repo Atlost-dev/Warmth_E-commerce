@@ -2,7 +2,8 @@
 
 Esta guía define los lineamientos técnicos, la arquitectura minimalista de **6 rutas**, la identidad visual, las funcionalidades y los criterios de evaluación para el desarrollo del **Frontend** de **Warmth**, nuestra tienda en línea especializada en **Audio Hi-Fi**. El proyecto corresponde a la materia de _Desarrollo de Aplicaciones Web_ y se integrará de punta a punta con la API REST en .NET de _Desarrollo de Servicios Web_.
 
-> **Regla de oro del proyecto:** Queda estrictamente prohibido utilizar datos estáticos o simulados (como arreglos en archivos `products.js`). Toda la información que se muestre o modifique en pantalla debe provenir y guardarse en la base de datos a través de la API publicada.
+> **Regla de oro del proyecto:** Queda estrictamente prohibido utilizar datos estáticos o simulados (como arreglos en archivos `products.js`) en producción. Toda la información que se muestre o modifique en pantalla debe provenir y guardarse en la base de datos a través de la API publicada.
+> Los cambios creados en una rama deben de quedar documentados en su archivo markdown respectivo dentro de la carpeta /Docs.
 
 ---
 
@@ -95,6 +96,7 @@ El proyecto parte de la plantilla oficial de **Vite (React + JavaScript)** y la 
 Warmth_E-commerce/
 ├── Docs/                     # Documentos del proyecto (esta guía, reporte, diagramas); no forma parte de la app
 │ ├── Guia_de_desarrollo_frontend_tienda_audio_hi_fi.md
+│ ├── Home.md               ← avance de la ruta / y cambios respecto a esta guía
 │ └── diseño/
 │     ├── README.md                  ← descripción: cada captura con su explicación
 │     └── capturas/
@@ -107,11 +109,29 @@ Warmth_E-commerce/
 │   ├── assets/               # Logo e íconos que se importan desde el código
 │   ├── components/           # Componentes reutilizables; cada uno con su .module.css al lado
 │   │   ├── common/           # Header (con carrito y contador), Footer, Modal, Loader, ErrorMessage, EmptyState
+│   │   │   ├── Modal.jsx     # Modal reutilizable con dialog nativo
+│   │   │   └── Modal.module.css
 │   │   ├── home/             # Hero (portada tipográfica), VolumeKnob (botón "Ver catálogo")
 │   │   ├── productos/        # ProductFilter (filtros + buscador), ProductCard, ProductDetailModal
 │   │   ├── carrito/          # CartItem, CartSummary, CheckoutSection
 │   │   ├── cuenta/           # PerfilTab, DireccionesTab, FormularioDireccion, MisPedidosTab
-│   │   └── admin/            # ResumenTab, ProductosTab, CategoriasTab, PedidosTab
+│   │   └── admin/            # Componentes exclusivos del panel administrativo
+│   │       ├── ResumenTab.jsx
+│   │       ├── ResumenTab.module.css
+│   │       ├── ProductosTab.jsx
+│   │       ├── ProductosTab.module.css
+│   │       ├── ProductoForm.jsx
+│   │       ├── ProductoForm.module.css
+│   │       ├── CategoriasTab.jsx
+│   │       ├── CategoriasTab.module.css
+│   │       ├── CategoriaForm.jsx
+│   │       ├── CategoriaForm.module.css
+│   │       ├── PedidosTab.jsx
+│   │       ├── PedidosTab.module.css
+│   │       ├── PedidoForm.jsx
+│   │       ├── PedidoForm.module.css
+│   │       ├── ConfirmacionModal.jsx
+│   │       └── ConfirmacionModal.module.css
 │   ├── context/              # Estado global con Context API (solo el contexto y su Provider)
 │   │   ├── AuthContext.jsx   # Usuario, token JWT, login, logout y rol
 │   │   └── CartContext.jsx   # Carrito sincronizado con la API y contador global
@@ -124,6 +144,7 @@ Warmth_E-commerce/
 │   │   ├── Carrito.jsx       # Ruta: /carrito
 │   │   ├── MiCuenta.jsx      # Ruta: /mi-cuenta
 │   │   ├── Admin.jsx         # Ruta: /admin
+│   │   ├── Admin.module.css  # Estilos del contenedor y pestañas
 │   │   └── NotFound.jsx      # Ruta: * (404)
 │   ├── routes/               # Guardianes de ruta
 │   │   ├── PrivateRoute.jsx  # Protege rutas que requieren sesión iniciada (Cliente/Admin)
@@ -198,6 +219,10 @@ Todas las peticiones deben usar `async/await` y manejar errores adecuadamente. L
 | `pedidosService.js`     | `POST /pedidos`, `GET /pedidos`, `GET /pedidos/{id}`, `PUT /pedidos/{id}/cancelar`                                                                                                                                                | Token (Cliente)                           |
 | `adminService.js`       | `GET /admin/pedidos?estado=`, `PUT /admin/pedidos/{id}/estado`, `GET /admin/resumen`                                                                                                                                              | Token (Solo Admin)                        |
 
+### Servicio administrativo preparado
+
+`src/services/adminService.js` centraliza las funciones `obtenerResumen()`, `obtenerPedidos(estado = '')` y `actualizarEstadoPedido(id, estado)`. La opción Todos omite el parámetro de estado; la actualización envía provisionalmente `{ estado }`. El servicio depende de la instancia compartida `api.js` y no debe importarse en las vistas hasta disponer de dicha configuración. El formato de las respuestas, el cuerpo de actualización y las transiciones válidas deberán verificarse con el backend. También deberá confirmarse cómo consultar y reactivar productos y categorías inactivos sin alterar el catálogo público.
+
 ---
 
 ## 6. Mapa de las 6 Rutas Mínimas y Contenido Obligatorio
@@ -217,16 +242,18 @@ Para optimizar los tiempos de desarrollo cumpliendo con el 100% de la rúbrica, 
 
 #### Header (todas las rutas)
 
-- Barra fija en negro: logotipo _Warmth_ (lleva a `/`), enlace _Catálogo_, _Iniciar sesión_ y _Registrarse_ (ambos a `/auth`) e ícono de **carrito con contador** (lleva a `/carrito`; el número sale de `CartContext`).
+- Barra fija en negro: logotipo _Warmth_ (lleva a `/`), enlaces _Catálogo_ y _Sobre nosotros_ (a `/#sobre-nosotros`, ver [Home.md](Home.md)), _Iniciar sesión_ y _Registrarse_ (ambos a `/auth`) e ícono de **carrito con contador** (lleva a `/carrito`; el número sale de `CartContext`).
 - Con sesión iniciada, _Iniciar sesión_ y _Registrarse_ se reemplazan por _Mi cuenta_ (y _Admin_ para el rol Administrador) y _Cerrar sesión_.
 - En celular, los enlaces pasan a un menú desplegable, pero el carrito queda siempre visible en la barra.
 
 #### 1. Home y Catálogo (`/`) — Pública
 
+> El avance de esta ruta y sus cambios respecto a esta guía están en [Home.md](Home.md).
+
 - **Portada tipográfica (`Hero`)**, ocupa la primera pantalla completa sobre fondo negro. Sustituye al carrusel:
   - La palabra **Warmth** en tamaño gigante, con el subtítulo _"Audífonos, DACs y reproductores Hi-Fi para escuchar cada detalle."_
   - **Producto destacado:** una línea _"Destacado · Nombre · Precio"_ con el primer producto `destacado`, activo y con stock que devuelva `GET /productos`. Si no hay ninguno, la línea no se muestra.
-  - **Tira de especificaciones** al pie (impedancia, transductores, resolución, salidas), con los rangos que cubre el catálogo.
+  - ~~**Tira de especificaciones** al pie (impedancia, transductores, resolución, salidas), con los rangos que cubre el catálogo.~~ _Se quitó en la implementación; ver [Home.md](Home.md)._
   - **Botón "Ver catálogo" en forma de perilla de volumen (`VolumeKnob`):** gira al pasar el mouse y, al presionarlo, la página baja hasta el catálogo con un desplazamiento animado de ~1.1 s mientras el contenido de la portada se desvanece. Con "reducir movimiento" activado, el salto es directo.
 - **Barra de filtros y búsqueda (`ProductFilter`):** Buscador por nombre y botones para filtrar por las 4 categorías (_Audífonos In-Ear_, _Audífonos Tipo Diadema_, _DACs_, _DAPs_) más la opción "Todos". La categoría seleccionada se marca en café. En celular los botones forman una fila deslizable con un **indicador café ›** en el borde derecho que avanza la fila al tocarlo y desaparece al llegar al final.
 - **Grid de productos (`ProductCard`):** Muestra únicamente productos activos provenientes de la API: imagen (en escala de grises), categoría, nombre, precio, _"Quedan N"_ en café cuando el stock es de 5 o menos, y la etiqueta _"Agotado"_ (con la foto atenuada) cuando el stock es `0`. El encabezado muestra el total, p. ej. _"Catálogo 9 productos"_. 4 columnas en escritorio, 3 en tableta y 2 en celular. La sección crece con la cantidad de productos (nunca se fija a una pantalla de alto).
@@ -246,7 +273,7 @@ Para optimizar los tiempos de desarrollo cumpliendo con el 100% de la rúbrica, 
 - **Listado del carrito:** Muestra los equipos guardados en la API (se conservan al cerrar sesión), permitiendo aumentar/disminuir cantidades (sin superar el `stock`) y eliminar artículos.
 - **Resumen de costos:** Muestra subtotal, costo de envío (\$99 si es menor a \$999; gratis desde \$999) y total.
 - **Bloque de Checkout integrado:** En la misma pantalla (en una columna lateral en escritorio o debajo en móvil), el cliente selecciona una de sus direcciones guardadas (con enlace rápido a `/mi-cuenta` si no tiene ninguna), elige el método de pago simulado (_Tarjeta_, _Transferencia_ o _Pago contra entrega_) y confirma el pedido.
-- Al confirmar, la API crea el pedido, descuenta el stock y vacía el carrito; el frontend refresca el `CartContext` y redirige a `/mi-cuenta` (pestaña de pedidos).
+- Al confirmar, la API crea el pedido, descuenta el stock y vacía el carrito; el frontend limpia el `CartContext` y muestra la pantalla de confirmación con el folio del pedido y enlaces a `/mi-cuenta` (_Ver mis pedidos_) y al catálogo.
 
 #### 4. Mi Cuenta (`/mi-cuenta`) — Protegida (Sesión requerida)
 
@@ -264,6 +291,26 @@ Si un cliente normal intenta acceder, `AdminRoute` lo redirige automáticamente 
 - **Pestaña 2 — Productos:** Tabla de equipos Hi-Fi con acciones para crear, editar (usando el `Modal` reutilizable) y desactivar/activar productos (incluyendo precio, stock, categoría, imagen por URL con vista previa y un interruptor **Destacado** que define el producto de la portada).
 - **Pestaña 3 — Categorías:** Tabla para listar, crear, editar (en `Modal`) y desactivar categorías.
 - **Pestaña 4 — Pedidos:** Tabla con todos los pedidos de los clientes, filtro por estado y selector para actualizar el estatus: `Pendiente` $\rightarrow$ `Pagado` $\rightarrow$ `Enviado` $\rightarrow$ `Entregado`, o `Cancelado`.
+
+##### Implementación del módulo de administración — avance del frontend (27/11/2026)
+
+El panel mantiene una sola ruta (`/admin`), con navegación horizontal mediante botones y `useState` en `Admin.jsx`. Cada pestaña se renderiza como componente independiente y tiene su propio CSS Module. Se utilizan los tokens de Warmth, Mona Sans, Geist Mono, botones café, filtros redondeados, bordes delgados y tablas con desplazamiento horizontal en pantallas pequeñas. Los formularios se adaptan a una columna en móvil. El encabezado general y la autenticación corresponden a los módulos compartidos del equipo.
+
+| Componente | Implementación preparada |
+| :--- | :--- |
+| `Admin.jsx` | Encabezado de administración y navegación entre las cuatro pestañas, con Resumen seleccionado inicialmente. |
+| `ResumenTab.jsx` | Tres tarjetas (ventas totales, total de pedidos y productos con stock bajo) y tabla de inventario. |
+| `ProductosTab.jsx` | Tabla con producto, categoría, precio, stock, estado, destacado y acciones; buscador, selector de categoría y filtros Todos, Activos, Inactivos, Stock bajo y Agotados. Botón de apertura del formulario. |
+| `ProductoForm.jsx` | Formulario reutilizable para creación y edición, con campos controlados, vista previa de imagen en escala de grises, interruptores Activo y Destacado, y validaciones de campos, precio, stock y URL. |
+| `CategoriasTab.jsx` | Tabla de ID, nombre, estado y acciones; buscador, filtros Todas, Activas e Inactivas y apertura del formulario. |
+| `CategoriaForm.jsx` | Formulario reutilizable de nombre y estado activo; estos campos deberán confirmarse con el contrato de la API. |
+| `PedidosTab.jsx` | Tabla de folio, cliente, fecha, total, estado y acciones, con filtros por los cinco estados de pedido y la opción Todos. |
+| `PedidoForm.jsx` | Formulario de actualización del estado de un pedido seleccionado, con información básica y selector de estado. Pendiente de vincular a las filas reales. |
+| `ConfirmacionModal.jsx` | Confirmación reutilizable para desactivar productos o categorías, con acciones de cancelar y confirmar, y propiedades de procesamiento y error. Pendiente de conectar a las operaciones reales. |
+
+El componente compartido `Modal.jsx` utiliza el elemento HTML `dialog`, con las propiedades `abierto`, `onCerrar`, `children` y `ancho` (opcional, por defecto `1000px`). Incluye cierre por X, fondo y Escape, desplazamiento interno y fondo oscurecido. El formulario de categorías y el de pedidos usan un ancho máximo de `600px`; la confirmación usa `500px`. Su integración definitiva deberá coordinarse con los demás integrantes.
+
+**Estado actual:** las interfaces y formularios están preparados; las tablas no contienen registros simulados, las métricas muestran marcadores de ausencia de datos y los guardados permanecen deshabilitados mientras no exista la integración con la API. Los filtros y buscadores conservan su estado visual, pero todavía no consultan registros. La ruta `/admin` usa `AdminRoute` y el inicio de sesión compartido en `/auth`. La autorización en el backend se verificará cuando exista la API.
 
 #### 6. Página 404 (`*`) — Pública
 
@@ -338,3 +385,28 @@ Antes de la entrega del reporte PDF y la defensa presencial, el equipo verificar
 - [ ] **10. Arquitectura limpia (5 pts):** Componentes reutilizables, peticiones centralizadas en `services/` con Axios y URL base en `.env` (`VITE_API_URL`).
 - [ ] **11. Diseño responsivo (10 pts):** Interfaz consistente y funcional tanto en celular como en computadora.
 - [ ] **12. Trabajo en equipo (5 pts):** Commits de los 4 integrantes en GitHub y dominio individual del código durante la presentación.
+
+---
+
+## 10. Seguimiento del avance — Panel de Administración
+
+Registro del avance comunicado durante el desarrollo de la rama de administración. No constituye una verificación del repositorio ni una aprobación de la rúbrica.
+
+- [x] Estructura visual de `Admin.jsx` y navegación entre cuatro pestañas.
+- [x] Interfaces base de Resumen, Productos, Categorías y Pedidos.
+- [x] Formularios de productos y categorías y apertura de sus modales.
+- [x] Preparación de `PedidoForm` y `ConfirmacionModal`.
+- [x] Ajustar el aviso de conexión en Resumen y Productos para que se mantenga visible en móvil.
+- [x] Limitar el selector de pedidos al siguiente estado de la secuencia.
+- [ ] Confirmar con el backend desde qué estados puede cancelar un pedido el administrador.
+- [x] Crear `adminService.js` con la instancia compartida de Axios para resumen y pedidos.
+- [ ] Configurar la URL de la API y verificar los endpoints reales de administración y sus contratos con el backend.
+- [ ] Cargar métricas, inventario, categorías y pedidos reales; conectar buscadores y filtros.
+- [ ] Completar creación, edición, activación y desactivación de productos y categorías, y actualización de pedidos con las reglas del backend.
+- [ ] Implementar estados de carga, error y vacío en todas las consultas, así como bloqueo de envíos duplicados durante operaciones reales.
+- [x] Integrar `AdminRoute.jsx` con la autenticación compartida.
+- [ ] Verificar la autorización en el backend.
+- [ ] Revisar visualmente el panel en escritorio y móvil, accesibilidad, validaciones y comportamiento de los modales.
+- [x] Fusionar el avance inicial de administración mediante el PR #1.
+
+La guía conserva los requisitos originales de evaluación; las casillas de la sección 9 no se marcan como cumplidas hasta comprobar la aplicación integrada.

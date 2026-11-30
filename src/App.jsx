@@ -1,12 +1,43 @@
-import { Routes, Route } from 'react-router'
+import { Routes, Route } from 'react-router';
+import Header from './components/common/Header';
+import Footer from './components/common/Footer';
+import Home from './pages/Home';
+import Auth from './pages/Auth';
+import Carrito from './pages/Carrito';
+import Admin from './pages/Admin';
+import NotFound from './pages/NotFound';
+import PrivateRoute from './routes/PrivateRoute';
+import AdminRoute from './routes/AdminRoute';
 
-// Ruta provisional: se reemplaza por las 6 páginas de src/pages conforme se creen.
+// Falta MiCuenta; se agrega conforme se cree.
 function App() {
   return (
-    <Routes>
-      <Route path="/" element={<h1>Warmth</h1>} />
-    </Routes>
-  )
+    <>
+      <Header />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/auth" element={<Auth />} />
+        <Route
+          path="/carrito"
+          element={
+            <PrivateRoute>
+              <Carrito />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <AdminRoute>
+              <Admin />
+            </AdminRoute>
+          }
+        />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+      <Footer />
+    </>
+  );
 }
 
-export default App
+export default App;

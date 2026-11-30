@@ -1,21 +1,25 @@
-import api from "./api";
+import api from './api';
 
-export const obtenerDirecciones = async () => {
-  const { data } = await api.get("/direcciones");
-  return data;
-};
+// Obtener las direcciones guardadas del cliente autenticado
+export async function obtenerDirecciones() {
+    const respuesta = await api.get('/direcciones');
+    return respuesta.data;
+}
 
-export const crearDireccion = async (direccion) => {
-  const { data } = await api.post("/direcciones", direccion);
-  return data;
-};
+// Registrar una nueva dirección de envío
+export async function crearDireccion(datos) {
+    const respuesta = await api.post('/direcciones', datos);
+    return respuesta.data;
+}
 
-export const actualizarDireccion = async (id, direccion) => {
-  const { data } = await api.put(`/direcciones/${id}`, direccion);
-  return data;
-};
+// Actualizar una dirección existente
+export async function actualizarDireccion(id, datos) {
+    const respuesta = await api.put(`/direcciones/${id}`, datos);
+    return respuesta.data;
+}
 
-export const eliminarDireccion = async (id) => {
-  const { data } = await api.delete(`/direcciones/${id}`);
-  return data;
-};
+// Eliminar una dirección
+export async function eliminarDireccion(id) {
+    const respuesta = await api.delete(`/direcciones/${id}`);
+    return respuesta.data;
+}

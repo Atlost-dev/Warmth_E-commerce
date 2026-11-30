@@ -1,0 +1,246 @@
+.pagina {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 3rem 80px 5rem;
+    min-height: calc(100svh - 72px);
+}
+
+.encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1.5rem;
+    padding-bottom: 1.5rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid #dddddd;
+}
+
+.titulo {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.75rem;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: var(--p-ink);
+}
+
+.contador {
+    font-weight: 500;
+    color: var(--p-muted);
+}
+
+.volver {
+    font-size: 0.95rem;
+    color: var(--p-ink);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.volver:hover {
+    color: var(--p-accent);
+}
+
+.distribucion {
+    display: grid;
+    grid-template-columns: 1fr minmax(330px, 410px);
+    gap: 3rem;
+    align-items: start;
+}
+
+.columnaProductos {
+    min-width: 0;
+}
+
+.columnaResumen {
+    position: sticky;
+    top: 96px;
+}
+
+.alertaAccion {
+    margin: 0 0 1rem;
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--p-ink);
+    border-left: 3px solid var(--p-ink);
+    border-radius: 10px;
+    background: var(--p-surface);
+    color: var(--p-ink);
+    font-size: 0.9rem;
+}
+
+/* Estados centrados (vacío, error, confirmado) */
+.estadoCentrado {
+    max-width: 460px;
+    margin: 5rem auto;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.iconoEstado,
+.iconoConfirmado {
+    width: 56px;
+    height: 56px;
+    margin-bottom: 1.25rem;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.iconoEstado {
+    background: var(--p-surface);
+    color: var(--p-ink);
+}
+
+.iconoConfirmado {
+    background: var(--p-accent);
+    color: #ffffff;
+}
+
+.folio {
+    margin-bottom: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--p-muted);
+}
+
+.estadoCentrado h2 {
+    margin: 0 0 0.65rem;
+    font-size: clamp(1.6rem, 3vw, 2.25rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--p-ink);
+}
+
+.estadoCentrado p {
+    margin: 0 0 1.75rem;
+    font-size: 0.96rem;
+    color: var(--p-muted);
+}
+
+.accionesConfirmado {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+}
+
+.botonPrincipal,
+.botonSecundario {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    padding: 0 1.5rem;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+}
+
+.botonPrincipal {
+    border: none;
+    background: var(--p-accent);
+    color: #ffffff;
+}
+
+.botonSecundario {
+    border: 1px solid #d4d4d4;
+    background: #ffffff;
+    color: var(--p-ink);
+}
+
+.botonPrincipal:hover,
+.botonSecundario:hover {
+    transform: translateY(-2px);
+}
+
+/* Esqueletos de carga (captura 29) */
+.listaEsqueleto {
+    display: flex;
+    flex-direction: column;
+}
+
+.filaEsqueleto {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid #dddddd;
+}
+
+.fotoEsqueleto {
+    width: 88px;
+    height: 88px;
+    border-radius: 12px;
+    background: var(--p-surface);
+    flex-shrink: 0;
+}
+
+.lineasEsqueleto {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.lineaCorta,
+.lineaMedia,
+.lineaLarga {
+    display: block;
+    height: 12px;
+    border-radius: 999px;
+    background: var(--p-surface);
+}
+
+.lineaCorta {
+    width: 30%;
+}
+
+.lineaLarga {
+    width: 65%;
+    height: 16px;
+}
+
+.lineaMedia {
+    width: 22%;
+}
+
+.panelEsqueleto {
+    height: 460px;
+    border-radius: 20px;
+    background: var(--p-surface);
+}
+
+@media (max-width: 980px) {
+    .pagina {
+        padding: 2rem 24px 4rem;
+    }
+
+    .distribucion {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+
+    .columnaResumen {
+        position: static;
+    }
+}
+
+@media (max-width: 680px) {
+    .encabezado {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+}
