@@ -213,7 +213,7 @@ Todas las peticiones deben usar `async/await` y manejar errores adecuadamente. L
 | :---------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------- |
 | `authService.js`        | `POST /auth/registro`, `POST /auth/login`, `GET /auth/perfil`, `PUT /auth/perfil`                                                                                                                                                 | Público (registro/login) / Token (perfil) |
 | `categoriasService.js`  | `GET /categorias` (público)<br>`POST /categorias`, `PUT /categorias/{id}`, `DELETE /categorias/{id}`                                                                                                                              | Público / Admin                           |
-| `productosService.js`   | `GET /productos?categoriaId=&buscar=`, `GET /productos/{id}`<br>`POST /productos`, `PUT /productos/{id}`, `DELETE /productos/{id}`<br>_(Cada producto incluye `activo` y `destacado`; ver la tabla `Productos` en la sección 2.)_ | Público / Admin                           |
+| `productosService.js`   | `GET /productos?categoriaId=&buscar=`, `GET /productos/{id}`<br>`GET /productos/admin`, `POST /productos`, `PUT /productos/{id}`, `DELETE /productos/{id}`<br>_(Cada producto incluye `activo` y `destacado`; ver la tabla `Productos` en la sección 2. La imagen es una URL pública (Wikimedia Commons o Supabase Storage): ver sección 6, Panel de Administración.)_ | Público / Admin                           |
 | `direccionesService.js` | `GET /direcciones`, `POST /direcciones`, `PUT /direcciones/{id}`, `DELETE /direcciones/{id}`                                                                                                                                      | Token (Cliente)                           |
 | `carritoService.js`     | `GET /carrito`, `POST /carrito/items`, `PUT /carrito/items/{id}`, `DELETE /carrito/items/{id}`                                                                                                                                    | Token (Cliente)                           |
 | `pedidosService.js`     | `POST /pedidos`, `GET /pedidos`, `GET /pedidos/{id}`, `PUT /pedidos/{id}/cancelar`                                                                                                                                                | Token (Cliente)                           |
@@ -288,7 +288,7 @@ Organizada con **3 pestañas internas** para no crear múltiples rutas:
 Si un cliente normal intenta acceder, `AdminRoute` lo redirige automáticamente a `/`. Organizada con **4 pestañas internas**:
 
 - **Pestaña 1 — Resumen:** Tarjetas con métricas clave: total de pedidos, ventas totales y lista de productos con **stock bajo (5 unidades o menos)**.
-- **Pestaña 2 — Productos:** Tabla de equipos Hi-Fi con acciones para crear, editar (usando el `Modal` reutilizable) y desactivar/activar productos (incluyendo precio, stock, categoría, imagen por URL con vista previa y un interruptor **Destacado** que define el producto de la portada).
+- **Pestaña 2 — Productos:** Tabla de equipos Hi-Fi con acciones para crear, editar (usando el `Modal` reutilizable) y desactivar/activar productos (incluyendo precio, stock, categoría, imagen por URL (Wikimedia Commons o Supabase Storage) con vista previa y un interruptor **Destacado** que define el producto de la portada).
 - **Pestaña 3 — Categorías:** Tabla para listar, crear, editar (en `Modal`) y desactivar categorías.
 - **Pestaña 4 — Pedidos:** Tabla con todos los pedidos de los clientes, filtro por estado y selector para actualizar el estatus: `Pendiente` $\rightarrow$ `Pagado` $\rightarrow$ `Enviado` $\rightarrow$ `Entregado`, o `Cancelado`.
 
@@ -311,6 +311,48 @@ El panel mantiene una sola ruta (`/admin`), con navegación horizontal mediante 
 El componente compartido `Modal.jsx` utiliza el elemento HTML `dialog`, con las propiedades `abierto`, `onCerrar`, `children` y `ancho` (opcional, por defecto `1000px`). Incluye cierre por X, fondo y Escape, desplazamiento interno y fondo oscurecido. El formulario de categorías y el de pedidos usan un ancho máximo de `600px`; la confirmación usa `500px`. Su integración definitiva deberá coordinarse con los demás integrantes.
 
 **Estado actual:** las interfaces y formularios están preparados; las tablas no contienen registros simulados, las métricas muestran marcadores de ausencia de datos y los guardados permanecen deshabilitados mientras no exista la integración con la API. Los filtros y buscadores conservan su estado visual, pero todavía no consultan registros. La ruta `/admin` usa `AdminRoute` y el inicio de sesión compartido en `/auth`. La autorización en el backend se verificará cuando exista la API.
+
+##### Alta de productos desde el panel — definición (29/11/2026)
+
+El formulario del producto guarda la imagen como una URL (`imagenUrl`). El front no sube archivos: quien da de alta el producto pega la URL pública de una imagen que ya está en internet. Se aceptan dos orígenes:
+
+- **Imágenes con licencia Creative Commons** de Wikimedia Commons (las que usa Wikipedia) u otros sitios similares.
+- **Imágenes propias** subidas a mano al bucket `productos` de **Supabase Storage**.
+
+**Flujo:**
+
+1. Conseguir la URL pública de la imagen:
+   - **Wikimedia Commons:** abrir la página del archivo, pulsar _Descargar_ (o abrir la imagen original) y copiar la URL directa, que empieza con `https://upload.wikimedia.org/...`. La URL de la página (`https://commons.wikimedia.org/wiki/File:...`) **no sirve**: es una página HTML, no una imagen, y la vista previa mostrará "No se pudo cargar la imagen".
+   - **Supabase:** subir la imagen al bucket `productos` (_Storage_) y copiar su URL pública, con el formato `https://<proyecto>.supabase.co/storage/v1/object/public/productos/<archivo>`.
+2. En `/admin` → Productos → **Nuevo producto**, pegar la URL en "URL de la imagen" y llenar el resto de los campos.
+3. Al pulsar **Guardar producto**, se llama a `POST /productos`. Si sale bien, el modal se cierra y el producto aparece en la tabla; si falla, el formulario muestra el error y el modal sigue abierto.
+
+**Requisitos fuera del front:**
+
+- **Creative Commons:** usar solo imágenes cuya licencia permita reutilizarlas (CC0, CC BY, CC BY-SA) y anotar en el equipo el autor y la licencia de cada una, porque CC BY y CC BY-SA exigen dar crédito.
+- **Supabase:** el bucket `productos` debe ser **público**. En un bucket privado, la opción _Get URL_ entrega una URL firmada que caduca, y la imagen deja de verse días después. Quien suba imágenes necesita acceso al proyecto de Supabase. Se recomienda nombrar los archivos sin espacios ni acentos (por ejemplo, `amplificador-pm6007.webp`).
+- La API debe exponer `GET /productos/admin` (solo Admin), que devuelve también los productos inactivos. `GET /productos` devuelve solo los activos, por lo que no sirve para la tabla del panel. `POST /productos` ya existe y valida que la URL empiece con `http://` o `https://`.
+
+**Cambios en el front:**
+
+| Archivo | Cambio |
+| :--- | :--- |
+| `productosService.js` | Agregar `crearProducto(datos)` (`POST /productos`) y `obtenerProductosAdmin()` (`GET /productos/admin`). |
+| `ProductoForm.jsx` | Ya recibe `categorias`, `onGuardar` y `guardando`, y ya valida y previsualiza la URL; no necesita props nuevas. Ocultar el interruptor **Activo** al crear, porque la API activa todo producto nuevo. Agregar un texto de ayuda bajo el campo de URL: "Pega la URL directa de la imagen (Wikimedia Commons o Supabase Storage)". |
+| `ProductosTab.jsx` | Estados `productos`, `categorias`, `cargando`, `error` y `guardando`. Al montar, cargar `obtenerProductosAdmin()` y `obtenerCategorias()` en paralelo. Pasar `categorias`, `guardando` y `onGuardar` al formulario. `onGuardar` llama a `crearProducto`, agrega a la lista el producto que devuelve la API, cierra el modal y, si falla, relanza el error para que lo muestre el formulario. Llenar el selector de categorías con la misma lista. |
+| Tabla de productos | Una fila por producto: miniatura y nombre, categoría, precio (`formatearPrecio`), stock, estado y destacado. La API envía solo `categoriaId`, así que el nombre se busca en la lista de categorías; como esa lista trae solo las activas, un producto de una categoría desactivada muestra "—". Mientras carga se muestra un aviso; sin productos, el estado vacío actual. |
+
+**Fuera de alcance de esta entrega:** edición, activación y desactivación de productos (columna Acciones) y conexión del buscador y los filtros.
+
+**Cómo probarlo:**
+
+1. Buscar en Wikimedia Commons una imagen con licencia Creative Commons de un equipo de audio (por ejemplo, un amplificador o unos audífonos) y copiar su URL directa de `upload.wikimedia.org`. Abrirla en una pestaña nueva: debe verse solo la imagen.
+2. En `/admin` → Productos, la tabla debe listar los productos existentes, activos e inactivos.
+3. **Nuevo producto**: el selector debe mostrar las categorías; al pegar la URL debe aparecer la vista previa.
+4. Guardar: el modal se cierra y el producto nuevo aparece en la tabla con su miniatura. Al recargar la página sigue ahí.
+5. Pegar la URL de la página del archivo (`commons.wikimedia.org/wiki/File:...`): la vista previa debe mostrar "No se pudo cargar la imagen". Así se ve el error más común.
+6. Probar una URL que no empiece con `http`/`https`: el formulario debe mostrar el error y no enviar nada.
+7. Opcional: repetir los pasos 3 y 4 con una imagen del bucket `productos` de Supabase.
 
 #### 6. Página 404 (`*`) — Pública
 
@@ -402,6 +444,7 @@ Registro del avance comunicado durante el desarrollo de la rama de administraci�
 - [x] Crear `adminService.js` con la instancia compartida de Axios para resumen y pedidos.
 - [ ] Configurar la URL de la API y verificar los endpoints reales de administración y sus contratos con el backend.
 - [ ] Cargar métricas, inventario, categorías y pedidos reales; conectar buscadores y filtros.
+- [ ] Alta de productos desde el panel: URL de imagen (Creative Commons o Supabase), `crearProducto` y tabla con productos reales.
 - [ ] Completar creación, edición, activación y desactivación de productos y categorías, y actualización de pedidos con las reglas del backend.
 - [ ] Implementar estados de carga, error y vacío en todas las consultas, así como bloqueo de envíos duplicados durante operaciones reales.
 - [x] Integrar `AdminRoute.jsx` con la autenticación compartida.
