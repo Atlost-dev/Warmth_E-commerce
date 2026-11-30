@@ -36,6 +36,7 @@ export default function CategoriasTab() {
     const [categoriaEditando, setCategoriaEditando] = useState(null);
     const [guardando, setGuardando] = useState(false);
     const guardadoEnCurso = useRef(false);
+    const versionLista = useRef(0);
 
     const [categoriaADesactivar, setCategoriaADesactivar] = useState(null);
     const [desactivando, setDesactivando] = useState(false);
@@ -45,22 +46,23 @@ export default function CategoriasTab() {
 
     useEffect(() => {
         let vigente = true;
+        const versionCarga = versionLista.current;
 
         obtenerCategoriasAdmin()
             .then(datos => {
-                if (!vigente) return;
+                if (!vigente || versionCarga !== versionLista.current) return;
                 setCategorias(datos);
                 setError('');
             })
             .catch(err => {
-                if (!vigente) return;
+                if (!vigente || versionCarga !== versionLista.current) return;
                 setError(
                     err.response?.data?.mensaje
                     || 'No se pudieron cargar las categorías.'
                 );
             })
             .finally(() => {
-                if (!vigente) return;
+                if (!vigente || versionCarga !== versionLista.current) return;
                 setCargando(false);
             });
 
@@ -70,6 +72,7 @@ export default function CategoriasTab() {
     }, [recarga]);
 
     function reintentar() {
+        versionLista.current += 1;
         setCargando(true);
         setError('');
         setRecarga(actual => actual + 1);
@@ -118,6 +121,7 @@ export default function CategoriasTab() {
                     nombre: datos.nombre,
                     descripcion: datos.descripcion
                 });
+                versionLista.current += 1;
                 setCategorias(actuales => [...actuales, creada]);
             }
 
@@ -209,6 +213,7 @@ export default function CategoriasTab() {
                 <button
                     type="button"
                     className={styles.botonPrincipal}
+                    disabled={cargando || Boolean(error)}
                     onClick={abrirNuevaCategoria}
                 >
                     + Nueva categoría

@@ -39,9 +39,14 @@
                 transform 0.2s ease;
 }
 
-.botonPrincipal:hover {
+.botonPrincipal:hover:not(:disabled) {
     background-color: #633b22;
     transform: translateY(-2px);
+}
+
+.botonPrincipal:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 /* Buscador */
