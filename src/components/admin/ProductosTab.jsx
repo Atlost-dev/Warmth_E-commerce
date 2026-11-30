@@ -45,8 +45,9 @@ export default function ProductosTab() {
     const [ajuste, setAjuste] = useState('');
     const [ajustando, setAjustando] = useState(false);
     const [errorAjuste, setErrorAjuste] = useState('');
-    // Sin stock confirmado (no se pudo recargar tras un fallo) no se permite reintentar
-    const [stockConfirmado, setStockConfirmado] = useState(true);
+    // Productos cuyo último ajuste quedó en duda y no se pudo recargar: no se ajustan sin consultar antes
+    const [idsSinConfirmar, setIdsSinConfirmar] = useState(new Set());
+    const [verificando, setVerificando] = useState(false);
 
     const [accionEnCursoId, setAccionEnCursoId] = useState(null);
     const [errorAccion, setErrorAccion] = useState('');
@@ -160,12 +161,38 @@ export default function ProductosTab() {
         }
     }
 
+    // Recargar el inventario para conocer el stock real; si falla, el producto queda sin confirmar
+    async function consultarStockReal(id) {
+        try {
+            const inventario = await obtenerProductosAdmin();
+            const actual = inventario.find(item => item.id === id) ?? null;
+
+            setProductos(inventario);
+            setIdsSinConfirmar(new Set());
+            // Solo refrescar el modal si sigue abierto con este producto
+            setProductoAjustando(abierto => (abierto?.id === id ? actual : abierto));
+
+            return actual;
+        } catch (err) {
+            setIdsSinConfirmar(actuales => new Set(actuales).add(id));
+            throw err;
+        }
+    }
+
     function abrirAjusteStock(producto) {
         setErrorAccion('');
         setErrorAjuste('');
         setAjuste('');
-        setStockConfirmado(true);
         setProductoAjustando(producto);
+
+        if (!idsSinConfirmar.has(producto.id)) return;
+
+        setVerificando(true);
+        consultarStockReal(producto.id)
+            .catch(() => setErrorAjuste(
+                'No se pudo consultar el stock actual. Inténtalo de nuevo más tarde o recarga la página.'
+            ))
+            .finally(() => setVerificando(false));
     }
 
     function cerrarAjusteStock() {
@@ -202,17 +229,12 @@ export default function ProductosTab() {
             setAjuste('');
 
             try {
-                const inventario = await obtenerProductosAdmin();
-                const actual = inventario.find(item => item.id === productoAjustando.id);
+                const actual = await consultarStockReal(productoAjustando.id);
 
-                setProductos(inventario);
-                setProductoAjustando(actual ?? null);
-                setStockConfirmado(true);
                 setErrorAjuste(
                     `No se confirmó el ajuste. El stock actual es ${actual?.stock ?? 'desconocido'}: revísalo antes de volver a intentar.`
                 );
             } catch {
-                setStockConfirmado(false);
                 setErrorAjuste(
                     'No se confirmó el ajuste ni se pudo consultar el stock actual. Recarga la página antes de volver a intentar.'
                 );
@@ -244,6 +266,8 @@ export default function ProductosTab() {
 
     const categoriasActivas = categorias.filter(item => item.activo);
     const nombrePorCategoria = new Map(categorias.map(item => [item.id, item.nombre]));
+    // Mientras se verifica, el producto sigue en idsSinConfirmar, así que también queda bloqueado
+    const stockConfirmado = productoAjustando !== null && !idsSinConfirmar.has(productoAjustando.id);
     const termino = normalizar(busqueda.trim());
     const productosVisibles = productos.filter(producto =>
         normalizar(producto.nombre).includes(termino)
@@ -400,7 +424,10 @@ export default function ProductosTab() {
                                     </td>
                                     <td>{nombrePorCategoria.get(producto.categoriaId) ?? '—'}</td>
                                     <td>{formatearPrecio(producto.precio)}</td>
-                                    <td>{producto.stock}</td>
+                                    <td>
+                                        {producto.stock}
+                                        {idsSinConfirmar.has(producto.id) && ' (sin confirmar)'}
+                                    </td>
                                     <td>{producto.activo ? 'Activo' : 'Inactivo'}</td>
                                     <td>
                                         <input
@@ -428,7 +455,7 @@ export default function ProductosTab() {
                                                 type="button"
                                                 className={styles.botonAccion}
                                                 onClick={() => abrirAjusteStock(producto)}
-                                                disabled={accionEnCursoId === producto.id}
+                                                disabled={accionEnCursoId === producto.id || verificando}
                                             >
                                                 Ajustar stock
                                             </button>
@@ -518,7 +545,9 @@ export default function ProductosTab() {
                 mensaje={
                     productoAjustando && (
                         <>
-                            {`Stock actual de "${productoAjustando.nombre}": ${productoAjustando.stock}.`}
+                            {verificando
+                                ? `Consultando el stock actual de "${productoAjustando.nombre}"…`
+                                : `Stock actual de "${productoAjustando.nombre}": ${productoAjustando.stock}.`}
                             <label className={styles.campoAjuste}>
                                 Ajuste (positivo suma, negativo resta)
                                 <input
@@ -531,6 +560,7 @@ export default function ProductosTab() {
                                     }}
                                     placeholder="Ej. 5 o -2"
                                     disabled={ajustando || !stockConfirmado}
+                                    aria-busy={verificando}
                                 />
                             </label>
                         </>
