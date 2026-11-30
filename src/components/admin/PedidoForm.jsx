@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import styles from './PedidoForm.module.css';
+import { formatearPrecio } from '../../utils/formato';
 
 const siguientesEstados = new Map([
     ['Pendiente', 'Pagado'],
@@ -11,15 +12,17 @@ export default function PedidoForm({
     pedido = null,
     onCancelar,
     onGuardar,
+    onSolicitarCancelacion,
     guardando = false
 }) {
 
     const [estado, setEstado] = useState('');
-
     const [error, setError] = useState('');
 
     const siguienteEstado = siguientesEstados.get(pedido?.estado);
     const estadoValido = Boolean(siguienteEstado) && estado === siguienteEstado;
+    const puedeCancelar =
+        pedido?.estado === 'Pendiente' || pedido?.estado === 'Pagado';
 
     // Validar y actualizar el estado
     async function manejarEnvio(e) {
@@ -47,9 +50,12 @@ export default function PedidoForm({
 
             await onGuardar(pedido.id, estado);
 
-        } catch {
+        } catch (err) {
 
-            setError('No se pudo actualizar el pedido.');
+            setError(
+                err.response?.data?.mensaje
+                || 'No se pudo actualizar el pedido.'
+            );
 
         }
     }
@@ -70,7 +76,7 @@ export default function PedidoForm({
                 <h2>Actualizar pedido</h2>
 
                 <p>
-                    Modifica el estado del pedido seleccionado.
+                    Consulta el detalle y modifica el estado del pedido seleccionado.
                 </p>
 
             </header>
@@ -89,24 +95,87 @@ export default function PedidoForm({
                 </div>
 
                 <div>
-                    <span>Total del pedido</span>
-
-                    <strong>
-                        {pedido?.total != null
-                            ? new Intl.NumberFormat('es-MX', {
-                                style: 'currency',
-                                currency: 'MXN'
-                            }).format(pedido.total)
-                            : '$ —'}
-                    </strong>
-                </div>
-
-                <div>
                     <span>Estado actual</span>
                     <strong>{pedido?.estado ?? '—'}</strong>
                 </div>
 
+                <div>
+                    <span>Método de pago</span>
+                    <strong>{pedido?.metodoPago ?? '—'}</strong>
+                </div>
+
+                <div className={styles.anchoCompleto}>
+                    <span>Dirección de envío</span>
+                    <strong>{pedido?.direccionEnvio ?? '—'}</strong>
+                </div>
+
             </div>
+
+            {/* Productos del pedido */}
+            {pedido?.items?.length > 0 && (
+                <section className={styles.detalleProductos}>
+
+                    <span className={styles.subtitulo}>
+                        PRODUCTOS ({pedido.items.length})
+                    </span>
+
+                    <ul className={styles.listaProductos}>
+                        {pedido.items.map((item, indice) => (
+                            <li
+                                key={`${item.nombre}-${indice}`}
+                                className={styles.productoItem}
+                            >
+                                {item.imagenUrl && (
+                                    <img
+                                        src={item.imagenUrl}
+                                        alt=""
+                                        loading="lazy"
+                                    />
+                                )}
+                                <div className={styles.productoInfo}>
+                                    <strong>{item.nombre}</strong>
+                                    <span>
+                                        {item.cantidad} × {formatearPrecio(item.precioUnitario)}
+                                    </span>
+                                </div>
+                                <strong className={styles.productoSubtotal}>
+                                    {formatearPrecio(item.subtotal)}
+                                </strong>
+                            </li>
+                        ))}
+                    </ul>
+
+                    <div className={styles.totales}>
+                        <div>
+                            <span>Subtotal</span>
+                            <span>
+                                {pedido.subtotal != null
+                                    ? formatearPrecio(pedido.subtotal)
+                                    : '—'}
+                            </span>
+                        </div>
+                        <div>
+                            <span>Envío</span>
+                            <span>
+                                {pedido.costoEnvio === 0
+                                    ? 'Gratis'
+                                    : pedido.costoEnvio != null
+                                        ? formatearPrecio(pedido.costoEnvio)
+                                        : '—'}
+                            </span>
+                        </div>
+                        <div className={styles.totalFinal}>
+                            <strong>Total</strong>
+                            <strong>
+                                {pedido.total != null
+                                    ? formatearPrecio(pedido.total)
+                                    : '$ —'}
+                            </strong>
+                        </div>
+                    </div>
+
+                </section>
+            )}
 
             {/* Selector de estado */}
             <label className={styles.campo}>
@@ -124,7 +193,9 @@ export default function PedidoForm({
                 >
 
                     <option value="">
-                        {siguienteEstado ? 'Seleccionar estado' : 'Sin siguiente estado disponible'}
+                        {siguienteEstado
+                            ? 'Seleccionar estado'
+                            : 'Sin siguiente estado disponible'}
                     </option>
 
                     {siguienteEstado && (
@@ -155,29 +226,44 @@ export default function PedidoForm({
             {/* Botones */}
             <div className={styles.acciones}>
 
-                <button
-                    type="button"
-                    className={styles.secundario}
-                    onClick={onCancelar}
-                    disabled={guardando}
-                >
-                    Cancelar
-                </button>
+                {puedeCancelar && onSolicitarCancelacion && (
+                    <button
+                        type="button"
+                        className={styles.peligro}
+                        onClick={() => onSolicitarCancelacion(pedido)}
+                        disabled={guardando}
+                    >
+                        Cancelar pedido
+                    </button>
+                )}
 
-                <button
-                    type="submit"
-                    className={styles.principal}
-                    disabled={
-                        guardando ||
-                        !pedido ||
-                        !onGuardar ||
-                        !estadoValido
-                    }
-                >
-                    {guardando
-                        ? 'Actualizando...'
-                        : 'Actualizar estado'}
-                </button>
+                <div className={styles.accionesDerecha}>
+
+                    <button
+                        type="button"
+                        className={styles.secundario}
+                        onClick={onCancelar}
+                        disabled={guardando}
+                    >
+                        Cerrar
+                    </button>
+
+                    <button
+                        type="submit"
+                        className={styles.principal}
+                        disabled={
+                            guardando ||
+                            !pedido ||
+                            !onGuardar ||
+                            !estadoValido
+                        }
+                    >
+                        {guardando
+                            ? 'Actualizando...'
+                            : 'Actualizar estado'}
+                    </button>
+
+                </div>
 
             </div>
 
