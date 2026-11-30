@@ -23,6 +23,6 @@ Registro de lo que se implementó en la rama `feat/auth` para la autenticación,
 
 ## Pendiente
 
-- Confirmar con el backend el formato exacto de respuesta de `POST /auth/login` y `POST /auth/registro` (`token`, `usuario` y nombres de campo de error).
+- `POST /auth/login` responde `{ access_token, token_type, expires_in, usuario }`; `iniciarSesionApi` renombra `access_token` a `token`. Falta confirmar la respuesta de `POST /auth/registro` y los nombres de campo de error.
 - Proteger `/carrito` y `/mi-cuenta` con `PrivateRoute` en `App.jsx` conforme se creen esas páginas.
 - Verificar la autorización por rol `Administrador` también del lado del backend.
