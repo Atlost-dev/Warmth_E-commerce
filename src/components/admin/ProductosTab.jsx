@@ -15,6 +15,9 @@ import { formatearPrecio } from '../../utils/formato';
 
 const normalizar = texto => texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
+// Si la consulta del stock real tarda más, se da por fallida y el producto sigue sin confirmar
+const TIEMPO_LIMITE_CONSULTA = 10000;
+
 const filtrosEstado = {
     todos: () => true,
     activos: producto => producto.activo,
@@ -164,13 +167,20 @@ export default function ProductosTab() {
     // Recargar el inventario para conocer el stock real; si falla, el producto queda sin confirmar
     async function consultarStockReal(id) {
         try {
-            const inventario = await obtenerProductosAdmin();
+            const inventario = await obtenerProductosAdmin({ timeout: TIEMPO_LIMITE_CONSULTA });
+            const stockPorId = new Map(inventario.map(item => [item.id, item.stock]));
             const actual = inventario.find(item => item.id === id) ?? null;
 
-            setProductos(inventario);
+            // Solo se copia el stock: una respuesta atrasada no debe pisar precio, estado o destacado
+            setProductos(actuales => actuales.map(item => (
+                stockPorId.has(item.id) ? { ...item, stock: stockPorId.get(item.id) } : item
+            )));
             setIdsSinConfirmar(new Set());
             // Solo refrescar el modal si sigue abierto con este producto
-            setProductoAjustando(abierto => (abierto?.id === id ? actual : abierto));
+            setProductoAjustando(abierto => {
+                if (abierto?.id !== id) return abierto;
+                return actual ? { ...abierto, stock: actual.stock } : null;
+            });
 
             return actual;
         } catch (err) {

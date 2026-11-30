@@ -8,8 +8,9 @@ export async function obtenerProductos() {
 }
 
 // Obtener el inventario completo del panel, incluidos los productos inactivos
-export async function obtenerProductosAdmin() {
-    const respuesta = await api.get('/admin/productos');
+export async function obtenerProductosAdmin(opciones = {}) {
+    // opciones: configuración de axios, por ejemplo { timeout: 10000 }
+    const respuesta = await api.get('/admin/productos', opciones);
 
     return respuesta.data;
 }
