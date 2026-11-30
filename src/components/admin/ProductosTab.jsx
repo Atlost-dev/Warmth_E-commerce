@@ -2,8 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import styles from './ProductosTab.module.css';
 import Modal from '../common/Modal';
 import ProductoForm from './ProductoForm';
+import ConfirmacionModal from './ConfirmacionModal';
 import { obtenerCategoriasAdmin } from '../../services/categoriasService';
-import { crearProducto, obtenerProductosAdmin } from '../../services/productosService';
+import {
+    actualizarProducto,
+    ajustarStockProducto,
+    crearProducto,
+    desactivarProducto,
+    obtenerProductosAdmin
+} from '../../services/productosService';
 import { formatearPrecio } from '../../utils/formato';
 
 const normalizar = texto => texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
@@ -28,6 +35,14 @@ export default function ProductosTab() {
     const [error, setError] = useState('');
     const [guardando, setGuardando] = useState(false);
     const guardadoEnCurso = useRef(false);
+    const [productoEditando, setProductoEditando] = useState(null);
+
+    const [productoADesactivar, setProductoADesactivar] = useState(null);
+    const [desactivando, setDesactivando] = useState(false);
+    const [errorDesactivacion, setErrorDesactivacion] = useState('');
+
+    const [accionEnCursoId, setAccionEnCursoId] = useState(null);
+    const [errorAccion, setErrorAccion] = useState('');
 
     useEffect(() => {
         let vigente = true;
@@ -58,8 +73,30 @@ export default function ProductosTab() {
         };
     }, []);
 
+    // Reemplazar los campos de una fila de la lista local
+    function actualizarFila(id, cambios) {
+        setProductos(actuales => actuales.map(item => (
+            item.id === id ? { ...item, ...cambios } : item
+        )));
+    }
+
+    function abrirNuevo() {
+        setErrorAccion('');
+        setProductoEditando(null);
+        setModalAbierto(true);
+    }
+
+    function abrirEditar(producto) {
+        setErrorAccion('');
+        setProductoEditando(producto);
+        setModalAbierto(true);
+    }
+
     function cerrarFormulario() {
-        if (!guardadoEnCurso.current) setModalAbierto(false);
+        if (!guardadoEnCurso.current) {
+            setModalAbierto(false);
+            setProductoEditando(null);
+        }
     }
 
     async function guardarProducto(datos) {
@@ -69,12 +106,75 @@ export default function ProductosTab() {
         setGuardando(true);
 
         try {
-            const creado = await crearProducto(datos);
-            setProductos(actuales => [...actuales, creado]);
+            if (productoEditando) {
+                const { stock, ...campos } = datos;
+
+                // El PUT responde 204 sin cuerpo: la fila se actualiza con lo enviado
+                await actualizarProducto(productoEditando.id, campos);
+                actualizarFila(productoEditando.id, campos);
+
+                // Ajuste relativo: si hubo ventas con el form abierto, no se pierden
+                const ajuste = stock - productoEditando.stock;
+                if (ajuste !== 0) {
+                    const resultado = await ajustarStockProducto(productoEditando.id, ajuste);
+                    actualizarFila(productoEditando.id, { stock: resultado.stock });
+                }
+            } else {
+                const creado = await crearProducto(datos);
+                setProductos(actuales => [...actuales, creado]);
+            }
+
             setModalAbierto(false);
+            setProductoEditando(null);
         } finally {
             guardadoEnCurso.current = false;
             setGuardando(false);
+        }
+    }
+
+    function solicitarDesactivacion(producto) {
+        setErrorAccion('');
+        setErrorDesactivacion('');
+        setProductoADesactivar(producto);
+    }
+
+    async function confirmarDesactivacion() {
+        if (!productoADesactivar || desactivando) return;
+
+        setDesactivando(true);
+        setErrorDesactivacion('');
+
+        try {
+            await desactivarProducto(productoADesactivar.id);
+            actualizarFila(productoADesactivar.id, { activo: false });
+            setProductoADesactivar(null);
+        } catch (err) {
+            setErrorDesactivacion(
+                err.response?.data?.mensaje
+                || 'No se pudo desactivar el producto.'
+            );
+        } finally {
+            setDesactivando(false);
+        }
+    }
+
+    // Reactivar o cambiar destacado: el PUT necesita el producto completo
+    async function actualizarDesdeFila(producto, cambios) {
+        if (accionEnCursoId !== null) return;
+
+        setAccionEnCursoId(producto.id);
+        setErrorAccion('');
+
+        try {
+            await actualizarProducto(producto.id, { ...producto, ...cambios });
+            actualizarFila(producto.id, cambios);
+        } catch (err) {
+            setErrorAccion(
+                err.response?.data?.mensaje
+                || 'No se pudo actualizar el producto.'
+            );
+        } finally {
+            setAccionEnCursoId(null);
         }
     }
 
@@ -104,12 +204,18 @@ export default function ProductosTab() {
                     type="button"
                     className={styles.botonPrincipal}
                     disabled={cargando || categoriasActivas.length === 0}
-                    onClick={() => setModalAbierto(true)}
+                    onClick={abrirNuevo}
                 >
                     + Nuevo producto
                 </button>
 
             </div>
+
+            {errorAccion && (
+                <p className={styles.errorBanner} role="alert">
+                    {errorAccion}
+                </p>
+            )}
 
             {!cargando && !error && categoriasActivas.length === 0 && (
                 <p role="status">Agrega una categoría activa para poder crear productos.</p>
@@ -232,8 +338,51 @@ export default function ProductosTab() {
                                     <td>{formatearPrecio(producto.precio)}</td>
                                     <td>{producto.stock}</td>
                                     <td>{producto.activo ? 'Activo' : 'Inactivo'}</td>
-                                    <td>{producto.destacado ? 'Sí' : 'No'}</td>
-                                    <td>—</td>
+                                    <td>
+                                        <input
+                                            type="checkbox"
+                                            role="switch"
+                                            className={styles.switch}
+                                            aria-label={`Destacar ${producto.nombre}`}
+                                            checked={producto.destacado}
+                                            disabled={accionEnCursoId !== null}
+                                            onChange={() => actualizarDesdeFila(producto, { destacado: !producto.destacado })}
+                                        />
+                                    </td>
+                                    <td>
+                                        <div className={styles.accionesCelda}>
+                                            <button
+                                                type="button"
+                                                className={styles.botonAccion}
+                                                onClick={() => abrirEditar(producto)}
+                                                disabled={accionEnCursoId === producto.id}
+                                            >
+                                                Editar
+                                            </button>
+
+                                            {producto.activo ? (
+                                                <button
+                                                    type="button"
+                                                    className={styles.botonPeligro}
+                                                    onClick={() => solicitarDesactivacion(producto)}
+                                                    disabled={accionEnCursoId === producto.id}
+                                                >
+                                                    Desactivar
+                                                </button>
+                                            ) : (
+                                                <button
+                                                    type="button"
+                                                    className={styles.botonAccion}
+                                                    onClick={() => actualizarDesdeFila(producto, { activo: true })}
+                                                    disabled={accionEnCursoId !== null}
+                                                >
+                                                    {accionEnCursoId === producto.id
+                                                        ? 'Reactivando...'
+                                                        : 'Reactivar'}
+                                                </button>
+                                            )}
+                                        </div>
+                                    </td>
                                 </tr>
                             ))}
                         </tbody>
@@ -254,10 +403,12 @@ export default function ProductosTab() {
             <Modal
                 abierto={modalAbierto}
                 onCerrar={cerrarFormulario}
-                etiqueta="Nuevo producto"
+                etiqueta={productoEditando ? 'Editar producto' : 'Nuevo producto'}
             >
                 {modalAbierto && (
                     <ProductoForm
+                        key={productoEditando?.id ?? 'nuevo'}
+                        producto={productoEditando}
                         categorias={categoriasActivas}
                         guardando={guardando}
                         onGuardar={guardarProducto}
@@ -265,6 +416,27 @@ export default function ProductosTab() {
                     />
                 )}
             </Modal>
+
+            {/* Confirmación para desactivar producto */}
+            <ConfirmacionModal
+                abierto={productoADesactivar !== null}
+                titulo="Desactivar producto"
+                mensaje={
+                    productoADesactivar
+                        ? `¿Seguro que deseas desactivar "${productoADesactivar.nombre}"? Dejará de mostrarse en el catálogo público y podrás reactivarlo después.`
+                        : ''
+                }
+                textoConfirmar="Desactivar"
+                procesando={desactivando}
+                error={errorDesactivacion}
+                onCancelar={() => {
+                    if (!desactivando) {
+                        setProductoADesactivar(null);
+                        setErrorDesactivacion('');
+                    }
+                }}
+                onConfirmar={confirmarDesactivacion}
+            />
         </div>
     );
 }
