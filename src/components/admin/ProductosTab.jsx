@@ -41,6 +41,13 @@ export default function ProductosTab() {
     const [desactivando, setDesactivando] = useState(false);
     const [errorDesactivacion, setErrorDesactivacion] = useState('');
 
+    const [productoAjustando, setProductoAjustando] = useState(null);
+    const [ajuste, setAjuste] = useState('');
+    const [ajustando, setAjustando] = useState(false);
+    const [errorAjuste, setErrorAjuste] = useState('');
+    // Sin stock confirmado (no se pudo recargar tras un fallo) no se permite reintentar
+    const [stockConfirmado, setStockConfirmado] = useState(true);
+
     const [accionEnCursoId, setAccionEnCursoId] = useState(null);
     const [errorAccion, setErrorAccion] = useState('');
 
@@ -107,18 +114,13 @@ export default function ProductosTab() {
 
         try {
             if (productoEditando) {
-                const { stock, ...campos } = datos;
+                // El stock no viaja en el PUT: se cambia con "Ajustar stock"
+                const campos = { ...datos };
+                delete campos.stock;
 
                 // El PUT responde 204 sin cuerpo: la fila se actualiza con lo enviado
                 await actualizarProducto(productoEditando.id, campos);
                 actualizarFila(productoEditando.id, campos);
-
-                // Ajuste relativo: si hubo ventas con el form abierto, no se pierden
-                const ajuste = stock - productoEditando.stock;
-                if (ajuste !== 0) {
-                    const resultado = await ajustarStockProducto(productoEditando.id, ajuste);
-                    actualizarFila(productoEditando.id, { stock: resultado.stock });
-                }
             } else {
                 const creado = await crearProducto(datos);
                 setProductos(actuales => [...actuales, creado]);
@@ -155,6 +157,68 @@ export default function ProductosTab() {
             );
         } finally {
             setDesactivando(false);
+        }
+    }
+
+    function abrirAjusteStock(producto) {
+        setErrorAccion('');
+        setErrorAjuste('');
+        setAjuste('');
+        setStockConfirmado(true);
+        setProductoAjustando(producto);
+    }
+
+    function cerrarAjusteStock() {
+        if (!ajustando) setProductoAjustando(null);
+    }
+
+    async function confirmarAjusteStock() {
+        if (!productoAjustando || ajustando) return;
+
+        const cantidad = Number(ajuste);
+
+        if (ajuste.trim() === '' || !Number.isInteger(cantidad) || cantidad === 0) {
+            setErrorAjuste('Escribe un número entero distinto de cero, por ejemplo 5 o -2.');
+            return;
+        }
+
+        setAjustando(true);
+        setErrorAjuste('');
+
+        try {
+            const resultado = await ajustarStockProducto(productoAjustando.id, cantidad);
+            actualizarFila(productoAjustando.id, { stock: resultado.stock });
+            setProductoAjustando(null);
+        } catch (err) {
+            const status = err.response?.status;
+
+            // 4xx: la API lo rechazó y no aplicó nada, se puede corregir y reintentar
+            if (status && status < 500) {
+                setErrorAjuste(err.response.data?.mensaje || 'No se pudo ajustar el stock.');
+                return;
+            }
+
+            // Sin respuesta o 5xx: el ajuste pudo aplicarse, así que se consulta el stock real
+            setAjuste('');
+
+            try {
+                const inventario = await obtenerProductosAdmin();
+                const actual = inventario.find(item => item.id === productoAjustando.id);
+
+                setProductos(inventario);
+                setProductoAjustando(actual ?? null);
+                setStockConfirmado(true);
+                setErrorAjuste(
+                    `No se confirmó el ajuste. El stock actual es ${actual?.stock ?? 'desconocido'}: revísalo antes de volver a intentar.`
+                );
+            } catch {
+                setStockConfirmado(false);
+                setErrorAjuste(
+                    'No se confirmó el ajuste ni se pudo consultar el stock actual. Recarga la página antes de volver a intentar.'
+                );
+            }
+        } finally {
+            setAjustando(false);
         }
     }
 
@@ -360,6 +424,15 @@ export default function ProductosTab() {
                                                 Editar
                                             </button>
 
+                                            <button
+                                                type="button"
+                                                className={styles.botonAccion}
+                                                onClick={() => abrirAjusteStock(producto)}
+                                                disabled={accionEnCursoId === producto.id}
+                                            >
+                                                Ajustar stock
+                                            </button>
+
                                             {producto.activo ? (
                                                 <button
                                                     type="button"
@@ -436,6 +509,38 @@ export default function ProductosTab() {
                     }
                 }}
                 onConfirmar={confirmarDesactivacion}
+            />
+
+            {/* Ajuste relativo de stock */}
+            <ConfirmacionModal
+                abierto={productoAjustando !== null}
+                titulo="Ajustar stock"
+                mensaje={
+                    productoAjustando && (
+                        <>
+                            {`Stock actual de "${productoAjustando.nombre}": ${productoAjustando.stock}.`}
+                            <label className={styles.campoAjuste}>
+                                Ajuste (positivo suma, negativo resta)
+                                <input
+                                    type="number"
+                                    step="1"
+                                    value={ajuste}
+                                    onChange={(e) => {
+                                        setAjuste(e.target.value);
+                                        setErrorAjuste('');
+                                    }}
+                                    placeholder="Ej. 5 o -2"
+                                    disabled={ajustando || !stockConfirmado}
+                                />
+                            </label>
+                        </>
+                    )
+                }
+                textoConfirmar="Aplicar ajuste"
+                procesando={ajustando}
+                error={errorAjuste}
+                onCancelar={cerrarAjusteStock}
+                onConfirmar={stockConfirmado ? confirmarAjusteStock : undefined}
             />
         </div>
     );

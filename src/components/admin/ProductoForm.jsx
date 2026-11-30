@@ -245,8 +245,15 @@ export default function ProductoForm({
                                 onChange={manejarCambio}
                                 min="0"
                                 step="1"
+                                readOnly={Boolean(producto)}
+                                aria-describedby={producto ? 'producto-stock-ayuda' : undefined}
                                 required
                             />
+                            {producto && (
+                                <small id="producto-stock-ayuda" className={styles.ayuda}>
+                                    Usa «Ajustar stock» en la tabla para cambiarlo.
+                                </small>
+                            )}
                         </label>
 
                     </div>
