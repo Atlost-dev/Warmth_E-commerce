@@ -9,7 +9,8 @@ export default function ConfirmacionModal({
     onCancelar,
     onConfirmar,
     procesando = false,
-    error = ''
+    error = '',
+    etiqueta = 'GESTIÓN DE CATÁLOGO'
 }) {
 
     return (
@@ -27,7 +28,7 @@ export default function ConfirmacionModal({
             <div className={styles.confirmacion}>
 
                 <span className={styles.etiqueta}>
-                    GESTIÓN DE CATÁLOGO
+                    {etiqueta}
                 </span>
 
                 <div className={styles.icono}>

@@ -1,0 +1,115 @@
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  max-width: 640px;
+  padding: 1.5rem;
+  background-color: var(--p-bg, #f4f4f4);
+  border: 1px solid var(--p-surface, #e6e6e6);
+}
+
+.exito {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  font-size: 0.9rem;
+  color: var(--p-accent, #7a4a2b);
+  background-color: #ffffff;
+  border: 1px solid var(--p-accent, #7a4a2b);
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.campo label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--p-ink, #111111);
+}
+
+.campo input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.65rem 0.75rem;
+  font-family: inherit;
+  font-size: 0.9rem;
+  color: var(--p-ink, #111111);
+  background-color: #ffffff;
+  border: 1px solid var(--p-muted, #5f5f5f);
+  border-radius: 0;
+  transition: border-color 0.2s ease;
+}
+
+.campo input:focus {
+  outline: none;
+  border-color: var(--p-accent, #7a4a2b);
+}
+
+.inputDisabled {
+  background-color: var(--p-surface, #e6e6e6) !important;
+  color: var(--p-muted, #5f5f5f) !important;
+  border-color: var(--p-surface, #e6e6e6) !important;
+  cursor: not-allowed;
+}
+
+.btnGuardar {
+  align-self: flex-start;
+  background-color: var(--p-ink, #111111);
+  color: var(--p-bg, #f4f4f4);
+  border: 1px solid var(--p-ink, #111111);
+  padding: 0.65rem 1.25rem;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.btnGuardar:hover:not(:disabled) {
+  background-color: var(--p-accent, #7a4a2b);
+  border-color: var(--p-accent, #7a4a2b);
+  transform: translateY(-2px);
+}
+
+.btnGuardar:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Escritorio y tableta */
+@media (min-width: 600px) {
+  .fila {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Accesibilidad: reducir movimiento */
+@media (prefers-reduced-motion: reduce) {
+  .campo input,
+  .btnGuardar {
+    transition: none;
+    transform: none;
+  }
+
+  .btnGuardar:hover:not(:disabled) {
+    transform: none;
+  }
+}
+
+.error {
+  color: #991b1b;
+  font-size: 0.85rem;
+  margin: 0;
+}

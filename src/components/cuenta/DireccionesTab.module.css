@@ -1,0 +1,275 @@
+.contenedorTab {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.barraSuperior {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.subtituloSeccion {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--p-ink, #111111);
+  margin: 0 0 0.25rem 0;
+}
+
+.descripcionSeccion {
+  font-size: 0.9rem;
+  color: var(--p-muted, #5f5f5f);
+  margin: 0;
+}
+
+/* Lista y tarjetas de dirección */
+.lista {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem;
+  background-color: var(--p-bg, #f4f4f4);
+  border: 1px solid var(--p-surface, #e6e6e6);
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.tarjeta:hover {
+  transform: translateY(-2px);
+  border-color: var(--p-muted, #5f5f5f);
+}
+
+.tarjetaPredeterminada {
+  border-left: 3px solid var(--p-accent, #7a4a2b);
+}
+
+.infoDireccion {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.badge {
+  align-self: flex-start;
+  font-family: "Geist Mono", monospace;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--p-accent, #7a4a2b);
+  border: 1px solid var(--p-accent, #7a4a2b);
+  padding: 0.15rem 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.calle {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--p-ink, #111111);
+  margin: 0;
+}
+
+.detalle {
+  font-size: 0.9rem;
+  color: var(--p-ink, #111111);
+  margin: 0;
+}
+
+.referencias {
+  font-size: 0.85rem;
+  color: var(--p-muted, #5f5f5f);
+  margin: 0.25rem 0 0 0;
+}
+
+.accionesTarjeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--p-surface, #e6e6e6);
+}
+
+/* Botones */
+.btnPrimario {
+  background-color: var(--p-ink, #111111);
+  color: var(--p-bg, #f4f4f4);
+  border: 1px solid var(--p-ink, #111111);
+  padding: 0.65rem 1.15rem;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.btnPrimario:hover:not(:disabled) {
+  background-color: var(--p-accent, #7a4a2b);
+  border-color: var(--p-accent, #7a4a2b);
+  transform: translateY(-2px);
+}
+
+.btnSecundario {
+  background-color: transparent;
+  color: var(--p-ink, #111111);
+  border: 1px solid var(--p-ink, #111111);
+  padding: 0.45rem 0.9rem;
+  font-family: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.btnSecundario:hover:not(:disabled) {
+  background-color: var(--p-ink, #111111);
+  color: var(--p-bg, #f4f4f4);
+}
+
+.btnTexto {
+  background: none;
+  border: none;
+  padding: 0.45rem 0.25rem;
+  font-family: inherit;
+  font-size: 0.85rem;
+  color: var(--p-accent, #7a4a2b);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.btnTexto:hover:not(:disabled) {
+  color: var(--p-ink, #111111);
+}
+
+.btnEliminar {
+  background: none;
+  border: 1px solid transparent;
+  padding: 0.45rem 0.75rem;
+  font-family: inherit;
+  font-size: 0.85rem;
+  color: #991b1b;
+  cursor: pointer;
+  margin-left: auto;
+}
+
+.btnEliminar:hover:not(:disabled) {
+  border-color: #991b1b;
+}
+
+.btnPrimario:disabled,
+.btnSecundario:disabled,
+.btnTexto:disabled,
+.btnEliminar:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Estilos compartidos con FormularioDireccion.jsx */
+.formDireccion {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.formDireccion h3 {
+  margin: 0;
+  font-size: 1.2rem;
+  color: var(--p-ink, #111111);
+}
+
+.errorTexto {
+  color: #991b1b;
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.gridForm {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+.gridForm input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.65rem 0.75rem;
+  font-family: inherit;
+  font-size: 0.9rem;
+  color: var(--p-ink, #111111);
+  background-color: #ffffff;
+  border: 1px solid var(--p-muted, #5f5f5f);
+}
+
+.gridForm input:focus {
+  outline: none;
+  border-color: var(--p-accent, #7a4a2b);
+}
+
+.checkboxLabel {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--p-ink, #111111);
+  cursor: pointer;
+}
+
+.accionesForm {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+/* Responsividad para escritorio */
+@media (min-width: 700px) {
+  .tarjeta {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .accionesTarjeta {
+    flex-direction: column;
+    align-items: flex-end;
+    border-top: none;
+    padding-top: 0;
+    min-width: 170px;
+  }
+
+  .btnEliminar {
+    margin-left: 0;
+  }
+
+  .gridForm {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Regla de accesibilidad (Sección 3) */
+@media (prefers-reduced-motion: reduce) {
+  .tarjeta,
+  .btnPrimario,
+  .btnSecundario {
+    transition: none;
+    transform: none;
+  }
+
+  .tarjeta:hover,
+  .btnPrimario:hover:not(:disabled) {
+    transform: none;
+  }
+}
