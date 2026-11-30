@@ -253,3 +253,133 @@
     }
 
 }
+
+/* Acciones de la tabla (mismos estilos que CategoriasTab) */
+.errorBanner {
+    padding: 12px 16px;
+    margin: 0 0 20px;
+    border: 1px solid #b65353;
+    border-radius: 8px;
+    color: #a52d2d;
+    font-size: 13px;
+}
+
+.accionesCelda {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.botonAccion,
+.botonPeligro {
+    padding: 8px 14px;
+    border-radius: 8px;
+    background-color: transparent;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.botonAccion {
+    border: 1px solid #cccccc;
+    color: var(--p-ink, #111111);
+}
+
+.botonAccion:hover:not(:disabled) {
+    background-color: var(--p-surface, #e6e6e6);
+    border-color: var(--p-accent, #7a4a2b);
+}
+
+.botonPeligro {
+    border: 1px solid #b65353;
+    color: #a52d2d;
+}
+
+.botonPeligro:hover:not(:disabled) {
+    background-color: #faeaea;
+}
+
+.botonAccion:disabled,
+.botonPeligro:disabled,
+.switch:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.botonAccion:focus-visible,
+.botonPeligro:focus-visible {
+    outline: 2px solid var(--p-accent, #7a4a2b);
+    outline-offset: 2px;
+}
+
+/* Interruptor de destacado (mismo estilo que ProductoForm) */
+.switch {
+    appearance: none;
+    position: relative;
+    width: 44px;
+    height: 25px;
+    flex-shrink: 0;
+    margin: 0;
+    border-radius: 50px;
+    background-color: #cccccc;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.switch::before {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background-color: #ffffff;
+    transition: transform 0.2s ease;
+}
+
+.switch:checked {
+    background-color: var(--p-accent, #7a4a2b);
+}
+
+.switch:checked::before {
+    transform: translateX(19px);
+}
+
+.switch:focus-visible {
+    outline: 2px solid var(--p-accent, #7a4a2b);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .switch,
+    .switch::before {
+        transition: none;
+    }
+}
+
+/* Campo del modal de ajuste de stock */
+.campoAjuste {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 16px;
+    color: var(--p-ink, #111111);
+    font-size: 13px;
+}
+
+.campoAjuste input {
+    padding: 10px 12px;
+    border: 1px solid #cccccc;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.campoAjuste input:focus-visible {
+    outline: 2px solid var(--p-accent, #7a4a2b);
+    outline-offset: 2px;
+}
