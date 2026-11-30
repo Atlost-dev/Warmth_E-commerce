@@ -45,6 +45,8 @@ export default function ProductoForm({
 
         e.preventDefault();
 
+        if (guardando) return;
+
         const precio = Number(formulario.precio);
         const stock = Number(formulario.stock);
 
@@ -102,8 +104,11 @@ export default function ProductoForm({
                 stock,
                 categoriaId: Number(formulario.categoriaId)
             });
-        } catch {
-            setError('No se pudo guardar el producto.');
+        } catch (err) {
+            const respuesta = err.response?.data;
+            const errores = Object.values(respuesta?.errors ?? {}).flat();
+
+            setError(respuesta?.mensaje || errores[0] || 'No se pudo guardar el producto.');
         }
     }
 
@@ -162,8 +167,12 @@ export default function ProductoForm({
                             onChange={manejarCambio}
                             placeholder="https://..."
                             maxLength={500}
+                            aria-describedby="producto-imagen-ayuda"
                             required
                         />
+                        <small id="producto-imagen-ayuda" className={styles.ayuda}>
+                            Sube la imagen en Supabase Storage y pega aquí su URL pública.
+                        </small>
                     </label>
 
                 </div>
@@ -257,23 +266,25 @@ export default function ProductoForm({
                     {/* Estados del producto */}
                     <div className={styles.interruptores}>
 
-                        <label className={styles.opcion}>
+                        {producto && (
+                            <label className={styles.opcion}>
 
-                            <div>
-                                <strong>Activo</strong>
-                                <p>Visible en el catálogo.</p>
-                            </div>
+                                <div>
+                                    <strong>Activo</strong>
+                                    <p>Visible en el catálogo.</p>
+                                </div>
 
-                            <input
-                                type="checkbox"
-                                role="switch"
-                                name="activo"
-                                checked={formulario.activo}
-                                onChange={manejarCambio}
-                                className={styles.switch}
-                            />
+                                <input
+                                    type="checkbox"
+                                    role="switch"
+                                    name="activo"
+                                    checked={formulario.activo}
+                                    onChange={manejarCambio}
+                                    className={styles.switch}
+                                />
 
-                        </label>
+                            </label>
+                        )}
 
                         <label className={styles.opcion}>
 

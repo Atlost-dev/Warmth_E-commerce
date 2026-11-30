@@ -1,7 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import styles from './ProductosTab.module.css';
 import Modal from '../common/Modal';
 import ProductoForm from './ProductoForm';
+import { obtenerCategorias } from '../../services/categoriasService';
+import { crearProducto, obtenerProductosAdmin } from '../../services/productosService';
+import { formatearPrecio } from '../../utils/formato';
 
 export default function ProductosTab() {
 
@@ -9,6 +12,61 @@ export default function ProductosTab() {
     const [categoria, setCategoria] = useState('');
     const [filtroActivo, setFiltroActivo] = useState('todos');
     const [modalAbierto, setModalAbierto] = useState(false);
+    const [productos, setProductos] = useState([]);
+    const [categorias, setCategorias] = useState([]);
+    const [cargando, setCargando] = useState(true);
+    const [error, setError] = useState('');
+    const [guardando, setGuardando] = useState(false);
+    const guardadoEnCurso = useRef(false);
+
+    useEffect(() => {
+        let vigente = true;
+
+        Promise.allSettled([obtenerProductosAdmin(), obtenerCategorias()])
+            .then(([inventario, catalogo]) => {
+                if (!vigente) return;
+
+                if (inventario.status === 'fulfilled') {
+                    setProductos(inventario.value);
+                }
+                if (catalogo.status === 'fulfilled') {
+                    setCategorias(catalogo.value);
+                }
+
+                if (inventario.status === 'rejected' && catalogo.status === 'rejected') {
+                    setError('No se pudo cargar el inventario ni las categorías.');
+                } else if (inventario.status === 'rejected') {
+                    setError('No se pudo cargar la lista completa de productos.');
+                } else if (catalogo.status === 'rejected') {
+                    setError('No se pudieron cargar las categorías.');
+                }
+                setCargando(false);
+            });
+
+        return () => {
+            vigente = false;
+        };
+    }, []);
+
+    function cerrarFormulario() {
+        if (!guardadoEnCurso.current) setModalAbierto(false);
+    }
+
+    async function guardarProducto(datos) {
+        if (guardadoEnCurso.current) return;
+
+        guardadoEnCurso.current = true;
+        setGuardando(true);
+
+        try {
+            const creado = await crearProducto(datos);
+            setProductos(actuales => [...actuales, creado]);
+            setModalAbierto(false);
+        } finally {
+            guardadoEnCurso.current = false;
+            setGuardando(false);
+        }
+    }
 
     return (
         <div className={styles.productos}>
@@ -26,12 +84,17 @@ export default function ProductosTab() {
                 <button
                     type="button"
                     className={styles.botonPrincipal}
+                    disabled={cargando || categorias.length === 0}
                     onClick={() => setModalAbierto(true)}
                 >
                     + Nuevo producto
                 </button>
 
             </div>
+
+            {!cargando && !error && categorias.length === 0 && (
+                <p role="status">Agrega una categoría activa para poder crear productos.</p>
+            )}
 
             {/* Buscador y categorías */}
             <div className={styles.herramientas}>
@@ -54,6 +117,9 @@ export default function ProductosTab() {
                     <option value="">
                         Todas las categorías
                     </option>
+                    {categorias.map(item => (
+                        <option key={item.id} value={item.id}>{item.nombre}</option>
+                    ))}
                 </select>
 
             </div>
@@ -134,21 +200,47 @@ export default function ProductosTab() {
                                 <th>Acciones</th>
                             </tr>
                         </thead>
+                        <tbody>
+                            {productos.map(producto => (
+                                <tr key={producto.id}>
+                                    <td>
+                                        <div className={styles.productoCelda}>
+                                            <img src={producto.imagenUrl} alt="" loading="lazy" />
+                                            {producto.nombre}
+                                        </div>
+                                    </td>
+                                    <td>{categorias.find(item => item.id === producto.categoriaId)?.nombre ?? '—'}</td>
+                                    <td>{formatearPrecio(producto.precio)}</td>
+                                    <td>{producto.stock}</td>
+                                    <td>{producto.activo ? 'Activo' : 'Inactivo'}</td>
+                                    <td>{producto.destacado ? 'Sí' : 'No'}</td>
+                                    <td>—</td>
+                                </tr>
+                            ))}
+                        </tbody>
                     </table>
                 </div>
-                <div className={styles.sinDatos}>
-                    <h3>Catálogo de productos</h3>
-                    <p>Pendiente de conexión con la API.</p>
-                </div>
+                {cargando && <p className={styles.sinDatos} role="status">Cargando productos…</p>}
+                {error && <p className={styles.sinDatos} role="alert">{error}</p>}
+                {!cargando && !error && productos.length === 0 && (
+                    <div className={styles.sinDatos}>
+                        <h3>Catálogo de productos</h3>
+                        <p>Todavía no hay productos registrados.</p>
+                    </div>
+                )}
 
             </div>
             <Modal
                 abierto={modalAbierto}
-                onCerrar={() => setModalAbierto(false)}
+                onCerrar={cerrarFormulario}
+                etiqueta="Nuevo producto"
             >
                 {modalAbierto && (
                     <ProductoForm
-                        onCancelar={() => setModalAbierto(false)}
+                        categorias={categorias}
+                        guardando={guardando}
+                        onGuardar={guardarProducto}
+                        onCancelar={cerrarFormulario}
                     />
                 )}
             </Modal>
