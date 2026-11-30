@@ -43,7 +43,12 @@
     font-weight: 500;
 }
 
-.campo input {
+.campoEspaciado {
+    margin-top: 18px;
+}
+
+.campo input,
+.campo textarea {
     width: 100%;
     padding: 12px 14px;
     border: 1px solid #cccccc;
@@ -55,7 +60,13 @@
     box-sizing: border-box;
 }
 
-.campo input:focus-visible {
+.campo textarea {
+    resize: vertical;
+    min-height: 84px;
+}
+
+.campo input:focus-visible,
+.campo textarea:focus-visible {
     outline: 2px solid var(--p-accent, #7a4a2b);
     outline-offset: 2px;
 }
