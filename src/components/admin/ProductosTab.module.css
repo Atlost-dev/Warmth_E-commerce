@@ -172,7 +172,21 @@
     border-top: 1px solid #d4d4d4;
 }
 
-/* Mensaje provisional */
+.productoCelda {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.productoCelda img {
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
+    border-radius: 6px;
+    background-color: var(--p-surface, #e6e6e6);
+}
+
+/* Estados de la tabla */
 .sinDatos {
     margin: 0;
     border-top: 1px solid #d4d4d4;
