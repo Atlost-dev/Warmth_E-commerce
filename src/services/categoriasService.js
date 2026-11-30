@@ -6,3 +6,16 @@ export async function obtenerCategorias() {
 
     return respuesta.data;
 }
+
+// Obtener también las inactivas cuando la API del panel esté disponible
+export async function obtenerCategoriasAdmin() {
+    try {
+        const respuesta = await api.get('/admin/categorias');
+
+        return respuesta.data;
+    } catch (error) {
+        if (error.response?.status === 404) return obtenerCategorias();
+
+        throw error;
+    }
+}

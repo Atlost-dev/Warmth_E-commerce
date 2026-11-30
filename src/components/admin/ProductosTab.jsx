@@ -2,9 +2,19 @@ import { useEffect, useRef, useState } from 'react';
 import styles from './ProductosTab.module.css';
 import Modal from '../common/Modal';
 import ProductoForm from './ProductoForm';
-import { obtenerCategorias } from '../../services/categoriasService';
+import { obtenerCategoriasAdmin } from '../../services/categoriasService';
 import { crearProducto, obtenerProductosAdmin } from '../../services/productosService';
 import { formatearPrecio } from '../../utils/formato';
+
+const normalizar = texto => texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+
+const filtrosEstado = {
+    todos: () => true,
+    activos: producto => producto.activo,
+    inactivos: producto => !producto.activo,
+    stockBajo: producto => producto.stock > 0 && producto.stock <= 5,
+    agotados: producto => producto.stock === 0
+};
 
 export default function ProductosTab() {
 
@@ -22,7 +32,7 @@ export default function ProductosTab() {
     useEffect(() => {
         let vigente = true;
 
-        Promise.allSettled([obtenerProductosAdmin(), obtenerCategorias()])
+        Promise.allSettled([obtenerProductosAdmin(), obtenerCategoriasAdmin()])
             .then(([inventario, catalogo]) => {
                 if (!vigente) return;
 
@@ -68,6 +78,15 @@ export default function ProductosTab() {
         }
     }
 
+    const categoriasActivas = categorias.filter(item => item.activo);
+    const nombrePorCategoria = new Map(categorias.map(item => [item.id, item.nombre]));
+    const termino = normalizar(busqueda.trim());
+    const productosVisibles = productos.filter(producto =>
+        normalizar(producto.nombre).includes(termino)
+        && (categoria === '' || String(producto.categoriaId) === categoria)
+        && filtrosEstado[filtroActivo](producto)
+    );
+
     return (
         <div className={styles.productos}>
 
@@ -84,7 +103,7 @@ export default function ProductosTab() {
                 <button
                     type="button"
                     className={styles.botonPrincipal}
-                    disabled={cargando || categorias.length === 0}
+                    disabled={cargando || categoriasActivas.length === 0}
                     onClick={() => setModalAbierto(true)}
                 >
                     + Nuevo producto
@@ -92,7 +111,7 @@ export default function ProductosTab() {
 
             </div>
 
-            {!cargando && !error && categorias.length === 0 && (
+            {!cargando && !error && categoriasActivas.length === 0 && (
                 <p role="status">Agrega una categoría activa para poder crear productos.</p>
             )}
 
@@ -201,7 +220,7 @@ export default function ProductosTab() {
                             </tr>
                         </thead>
                         <tbody>
-                            {productos.map(producto => (
+                            {productosVisibles.map(producto => (
                                 <tr key={producto.id}>
                                     <td>
                                         <div className={styles.productoCelda}>
@@ -209,7 +228,7 @@ export default function ProductosTab() {
                                             {producto.nombre}
                                         </div>
                                     </td>
-                                    <td>{categorias.find(item => item.id === producto.categoriaId)?.nombre ?? '—'}</td>
+                                    <td>{nombrePorCategoria.get(producto.categoriaId) ?? '—'}</td>
                                     <td>{formatearPrecio(producto.precio)}</td>
                                     <td>{producto.stock}</td>
                                     <td>{producto.activo ? 'Activo' : 'Inactivo'}</td>
@@ -222,10 +241,12 @@ export default function ProductosTab() {
                 </div>
                 {cargando && <p className={styles.sinDatos} role="status">Cargando productos…</p>}
                 {error && <p className={styles.sinDatos} role="alert">{error}</p>}
-                {!cargando && !error && productos.length === 0 && (
-                    <div className={styles.sinDatos}>
+                {!cargando && !error && productosVisibles.length === 0 && (
+                    <div className={styles.sinDatos} role="status">
                         <h3>Catálogo de productos</h3>
-                        <p>Todavía no hay productos registrados.</p>
+                        <p>{productos.length === 0
+                            ? 'Todavía no hay productos registrados.'
+                            : 'No hay productos que coincidan con los filtros.'}</p>
                     </div>
                 )}
 
@@ -237,7 +258,7 @@ export default function ProductosTab() {
             >
                 {modalAbierto && (
                     <ProductoForm
-                        categorias={categorias}
+                        categorias={categoriasActivas}
                         guardando={guardando}
                         onGuardar={guardarProducto}
                         onCancelar={cerrarFormulario}
