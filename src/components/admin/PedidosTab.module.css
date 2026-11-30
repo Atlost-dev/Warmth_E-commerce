@@ -135,6 +135,42 @@
     color: var(--p-muted, #5f5f5f);
 }
 
+.folio {
+    font-family: 'Geist Mono', monospace;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.botonAccion,
+.botonReintentar {
+    padding: 8px 16px;
+    border: 1px solid #cccccc;
+    border-radius: 8px;
+    background-color: transparent;
+    color: var(--p-ink, #111111);
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.botonAccion:hover,
+.botonReintentar:hover {
+    background-color: var(--p-surface, #e6e6e6);
+    border-color: var(--p-accent, #7a4a2b);
+}
+
+.botonAccion:focus-visible,
+.botonReintentar:focus-visible {
+    outline: 2px solid var(--p-accent, #7a4a2b);
+    outline-offset: 2px;
+}
+
+.botonReintentar {
+    margin-top: 16px;
+}
+
 /* Diseño para celulares */
 @media (max-width: 600px) {
 

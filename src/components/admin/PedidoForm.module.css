@@ -63,6 +63,98 @@
     overflow-wrap: anywhere;
 }
 
+.anchoCompleto {
+    grid-column: 1 / -1;
+}
+
+/* Detalle de productos */
+.detalleProductos {
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #d4d4d4;
+}
+
+.subtitulo {
+    display: block;
+    margin-bottom: 14px;
+    font-family: 'Geist Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    color: var(--p-muted, #5f5f5f);
+}
+
+.listaProductos {
+    list-style: none;
+    margin: 0 0 16px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.productoItem {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.productoItem img {
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
+    filter: grayscale(1);
+    border-radius: 6px;
+    background-color: var(--p-surface, #e6e6e6);
+    flex-shrink: 0;
+}
+
+.productoInfo {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+}
+
+.productoInfo strong {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.productoInfo span {
+    font-size: 12px;
+    color: var(--p-muted, #5f5f5f);
+}
+
+.productoSubtotal {
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.totales {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 12px;
+    border-top: 1px solid #e6e6e6;
+    font-size: 13px;
+}
+
+.totales div {
+    display: flex;
+    justify-content: space-between;
+    color: var(--p-muted, #5f5f5f);
+}
+
+.totales .totalFinal {
+    margin-top: 4px;
+    padding-top: 8px;
+    border-top: 1px solid #d4d4d4;
+    font-size: 15px;
+    color: var(--p-ink, #111111);
+}
+
 /* Selector de estado */
 .campo {
     display: flex;
@@ -110,11 +202,40 @@
 /* Botones */
 .acciones {
     display: flex;
-    justify-content: flex-end;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
     gap: 12px;
     margin-top: 28px;
     padding-top: 24px;
     border-top: 1px solid #d4d4d4;
+}
+
+.accionesDerecha {
+    display: flex;
+    gap: 12px;
+    margin-left: auto;
+}
+
+.peligro {
+    padding: 13px 20px;
+    border: 1px solid #b65353;
+    border-radius: 8px;
+    background-color: transparent;
+    color: #a52d2d;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.peligro:hover:not(:disabled) {
+    background-color: #faeaea;
+}
+
+.peligro:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 .principal,
