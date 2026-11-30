@@ -10,6 +10,7 @@ export default function CategoriaForm({
 
     const [formulario, setFormulario] = useState({
         nombre: categoria?.nombre ?? '',
+        descripcion: categoria?.descripcion ?? '',
         activo: categoria?.activo ?? true
     });
 
@@ -45,14 +46,20 @@ export default function CategoriaForm({
 
         try {
 
+            setError('');
+
             await onGuardar({
-                ...formulario,
-                nombre: formulario.nombre.trim()
+                nombre: formulario.nombre.trim(),
+                descripcion: formulario.descripcion.trim(),
+                activo: formulario.activo
             });
 
-        } catch {
+        } catch (err) {
 
-            setError('No se pudo guardar la categoría.');
+            setError(
+                err.response?.data?.mensaje
+                || 'No se pudo guardar la categoría.'
+            );
 
         }
     }
@@ -92,33 +99,53 @@ export default function CategoriaForm({
                     placeholder="Escribe el nombre"
                     value={formulario.nombre}
                     onChange={manejarCambio}
+                    disabled={guardando}
                     required
                 />
 
             </label>
 
-            {/* Estado de la categoría */}
-            <div className={styles.interruptores}>
+            {/* Descripción */}
+            <label className={`${styles.campo} ${styles.campoEspaciado}`}>
 
-                <label className={styles.opcion}>
+                Descripción (opcional)
 
-                    <div>
-                        <strong>Activa</strong>
-                        <p>Disponible en el catálogo.</p>
-                    </div>
+                <textarea
+                    name="descripcion"
+                    placeholder="Describe brevemente esta categoría"
+                    rows={3}
+                    value={formulario.descripcion}
+                    onChange={manejarCambio}
+                    disabled={guardando}
+                />
 
-                    <input
-                        type="checkbox"
-                        role="switch"
-                        name="activo"
-                        className={styles.switch}
-                        checked={formulario.activo}
-                        onChange={manejarCambio}
-                    />
+            </label>
 
-                </label>
+            {/* Estado de la categoría (solo en edición) */}
+            {categoria && (
+                <div className={styles.interruptores}>
 
-            </div>
+                    <label className={styles.opcion}>
+
+                        <div>
+                            <strong>Activa</strong>
+                            <p>Disponible en el catálogo.</p>
+                        </div>
+
+                        <input
+                            type="checkbox"
+                            role="switch"
+                            name="activo"
+                            className={styles.switch}
+                            checked={formulario.activo}
+                            onChange={manejarCambio}
+                            disabled={guardando}
+                        />
+
+                    </label>
+
+                </div>
+            )}
 
             {error && (
                 <p className={styles.error} role="alert">

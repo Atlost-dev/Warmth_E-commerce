@@ -154,6 +154,79 @@
     color: var(--p-muted, #5f5f5f);
 }
 
+.errorBanner {
+    padding: 12px 16px;
+    margin: 0 0 20px;
+    border: 1px solid #b65353;
+    border-radius: 8px;
+    color: #a52d2d;
+    font-size: 13px;
+}
+
+.idCelda {
+    font-family: 'Geist Mono', monospace;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.accionesCelda {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.botonAccion,
+.botonPeligro,
+.botonReintentar {
+    padding: 8px 14px;
+    border-radius: 8px;
+    background-color: transparent;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.botonAccion,
+.botonReintentar {
+    border: 1px solid #cccccc;
+    color: var(--p-ink, #111111);
+}
+
+.botonAccion:hover:not(:disabled),
+.botonReintentar:hover:not(:disabled) {
+    background-color: var(--p-surface, #e6e6e6);
+    border-color: var(--p-accent, #7a4a2b);
+}
+
+.botonPeligro {
+    border: 1px solid #b65353;
+    color: #a52d2d;
+}
+
+.botonPeligro:hover:not(:disabled) {
+    background-color: #faeaea;
+}
+
+.botonAccion:disabled,
+.botonPeligro:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.botonAccion:focus-visible,
+.botonPeligro:focus-visible,
+.botonReintentar:focus-visible {
+    outline: 2px solid var(--p-accent, #7a4a2b);
+    outline-offset: 2px;
+}
+
+.botonReintentar {
+    margin-top: 16px;
+}
+
 /* Diseño responsivo */
 @media (max-width: 600px) {
 

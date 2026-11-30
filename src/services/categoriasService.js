@@ -1,21 +1,39 @@
 import api from './api';
 
-// Obtener las categorías del catálogo
+// Obtener las categorías activas del catálogo público
 export async function obtenerCategorias() {
     const respuesta = await api.get('/categorias');
 
     return respuesta.data;
 }
 
-// Obtener también las inactivas cuando la API del panel esté disponible
+// Obtener todas las categorías (activas e inactivas) para el panel de administración
 export async function obtenerCategoriasAdmin() {
-    try {
-        const respuesta = await api.get('/admin/categorias');
+    const respuesta = await api.get('/admin/categorias');
 
-        return respuesta.data;
-    } catch (error) {
-        if (error.response?.status === 404) return obtenerCategorias();
+    return respuesta.data;
+}
 
-        throw error;
-    }
+// Crear una nueva categoría
+export async function crearCategoria({ nombre, descripcion = '' }) {
+    const respuesta = await api.post('/categorias', {
+        nombre,
+        descripcion
+    });
+
+    return respuesta.data;
+}
+
+// Actualizar una categoría (envía siempre activo para evitar reactivaciones accidentales)
+export async function actualizarCategoria(id, { nombre, descripcion = '', activo }) {
+    await api.put(`/categorias/${id}`, {
+        nombre,
+        descripcion,
+        activo: Boolean(activo)
+    });
+}
+
+// Desactivar una categoría sin eliminarla físicamente
+export async function desactivarCategoria(id) {
+    await api.delete(`/categorias/${id}`);
 }
