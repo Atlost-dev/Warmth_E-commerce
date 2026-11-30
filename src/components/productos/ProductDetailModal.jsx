@@ -8,7 +8,7 @@ import styles from './ProductDetailModal.module.css';
 
 export default function ProductDetailModal({ producto, categoria, onCerrar }) {
     const navigate = useNavigate();
-    const { estaAutenticado } = useAuth();
+    const { estaAutenticado, esAdmin } = useAuth();
     const { agregarAlCarrito } = useCart();
     const disponible = producto.activo !== false && producto.stock > 0;
     const [cantidad, setCantidad] = useState(disponible ? 1 : 0);
@@ -64,42 +64,46 @@ export default function ProductDetailModal({ producto, categoria, onCerrar }) {
                     <h3 className={styles.subtitulo}>Especificaciones</h3>
                     <p className={styles.descripcion}>{producto.descripcion}</p>
 
-                    <div className={styles.compra}>
-                        <div className={styles.cantidad}>
-                            <button
-                                type="button"
-                                aria-label="Quitar uno"
-                                disabled={!disponible || agregando || cantidad <= 1}
-                                onClick={() => setCantidad((c) => Math.max(c - 1, 1))}
-                            >
-                                −
-                            </button>
-                            <output aria-label="Cantidad">{cantidad}</output>
-                            <button
-                                type="button"
-                                aria-label="Agregar uno"
-                                disabled={!disponible || agregando || cantidad >= producto.stock}
-                                onClick={() => setCantidad((c) => Math.min(c + 1, producto.stock))}
-                            >
-                                +
-                            </button>
-                        </div>
+                    {!esAdmin && (
+                        <>
+                            <div className={styles.compra}>
+                                <div className={styles.cantidad}>
+                                    <button
+                                        type="button"
+                                        aria-label="Quitar uno"
+                                        disabled={!disponible || agregando || cantidad <= 1}
+                                        onClick={() => setCantidad((c) => Math.max(c - 1, 1))}
+                                    >
+                                        −
+                                    </button>
+                                    <output aria-label="Cantidad">{cantidad}</output>
+                                    <button
+                                        type="button"
+                                        aria-label="Agregar uno"
+                                        disabled={!disponible || agregando || cantidad >= producto.stock}
+                                        onClick={() => setCantidad((c) => Math.min(c + 1, producto.stock))}
+                                    >
+                                        +
+                                    </button>
+                                </div>
 
-                        <button
-                            type="button"
-                            className={styles.agregar}
-                            disabled={!disponible || agregando}
-                            onClick={agregar}
-                        >
-                            {agregando ? 'Agregando...' : 'Agregar al carrito'}
-                        </button>
-                    </div>
+                                <button
+                                    type="button"
+                                    className={styles.agregar}
+                                    disabled={!disponible || agregando}
+                                    onClick={agregar}
+                                >
+                                    {agregando ? 'Agregando...' : 'Agregar al carrito'}
+                                </button>
+                            </div>
 
-                    <p className={styles.nota} role="status">
-                        {aviso || (disponible
-                            ? <><strong>Envío gratis</strong> en compras desde $999.</>
-                            : 'Este producto no está disponible por ahora.')}
-                    </p>
+                            <p className={styles.nota} role="status">
+                                {aviso || (disponible
+                                    ? <><strong>Envío gratis</strong> en compras desde $999.</>
+                                    : 'Este producto no está disponible por ahora.')}
+                            </p>
+                        </>
+                    )}
                 </div>
             </div>
         </Modal>

@@ -20,7 +20,7 @@ function App() {
         <Route
           path="/carrito"
           element={
-            <PrivateRoute>
+            <PrivateRoute soloClientes>
               <Carrito />
             </PrivateRoute>
           }
