@@ -331,13 +331,13 @@ El formulario del producto guarda la imagen como una URL (`imagenUrl`). El front
 
 - **Creative Commons:** usar solo imágenes cuya licencia permita reutilizarlas (CC0, CC BY, CC BY-SA) y anotar en el equipo el autor y la licencia de cada una, porque CC BY y CC BY-SA exigen dar crédito.
 - **Supabase:** el bucket `productos` debe ser **público**. En un bucket privado, la opción _Get URL_ entrega una URL firmada que caduca, y la imagen deja de verse días después. Quien suba imágenes necesita acceso al proyecto de Supabase. Se recomienda nombrar los archivos sin espacios ni acentos (por ejemplo, `amplificador-pm6007.webp`).
-- La API debe exponer `GET /productos/admin` (solo Admin), que devuelve también los productos inactivos. `GET /productos` devuelve solo los activos, por lo que no sirve para la tabla del panel. `POST /productos` ya existe y valida que la URL empiece con `http://` o `https://`.
+- La API debe exponer `GET /admin/productos` (solo Admin), que devuelve también los productos inactivos. `GET /productos` devuelve solo los activos, por lo que no sirve para la tabla del panel. `POST /productos` ya existe y valida que la URL empiece con `http://` o `https://`.
 
 **Cambios en el front:**
 
 | Archivo | Cambio |
 | :--- | :--- |
-| `productosService.js` | Agregar `crearProducto(datos)` (`POST /productos`) y `obtenerProductosAdmin()` (`GET /productos/admin`). |
+| `productosService.js` | Agregar `crearProducto(datos)` (`POST /productos`) y `obtenerProductosAdmin()` (`GET /admin/productos`). |
 | `ProductoForm.jsx` | Ya recibe `categorias`, `onGuardar` y `guardando`, y ya valida y previsualiza la URL; no necesita props nuevas. Ocultar el interruptor **Activo** al crear, porque la API activa todo producto nuevo. Agregar un texto de ayuda bajo el campo de URL: "Pega la URL directa de la imagen (Wikimedia Commons o Supabase Storage)". |
 | `ProductosTab.jsx` | Estados `productos`, `categorias`, `cargando`, `error` y `guardando`. Al montar, cargar `obtenerProductosAdmin()` y `obtenerCategorias()` en paralelo. Pasar `categorias`, `guardando` y `onGuardar` al formulario. `onGuardar` llama a `crearProducto`, agrega a la lista el producto que devuelve la API, cierra el modal y, si falla, relanza el error para que lo muestre el formulario. Llenar el selector de categorías con la misma lista. |
 | Tabla de productos | Una fila por producto: miniatura y nombre, categoría, precio (`formatearPrecio`), stock, estado y destacado. La API envía solo `categoriaId`, así que el nombre se busca en la lista de categorías; como esa lista trae solo las activas, un producto de una categoría desactivada muestra "—". Mientras carga se muestra un aviso; sin productos, el estado vacío actual. |
