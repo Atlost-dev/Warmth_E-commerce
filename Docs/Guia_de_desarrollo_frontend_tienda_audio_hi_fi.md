@@ -444,7 +444,6 @@ Registro del avance comunicado durante el desarrollo de la rama de administraci�
 - [x] Crear `adminService.js` con la instancia compartida de Axios para resumen y pedidos.
 - [ ] Configurar la URL de la API y verificar los endpoints reales de administración y sus contratos con el backend.
 - [ ] Cargar métricas, inventario, categorías y pedidos reales; conectar buscadores y filtros.
-- [ ] Disponer de `GET /productos/admin` en la API y, si se usan imágenes propias, del bucket público `productos` en Supabase Storage.
 - [ ] Alta de productos desde el panel: URL de imagen (Creative Commons o Supabase), `crearProducto` y tabla con productos reales.
 - [ ] Completar creación, edición, activación y desactivación de productos y categorías, y actualización de pedidos con las reglas del backend.
 - [ ] Implementar estados de carga, error y vacío en todas las consultas, así como bloqueo de envíos duplicados durante operaciones reales.
