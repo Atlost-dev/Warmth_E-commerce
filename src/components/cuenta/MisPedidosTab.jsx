@@ -1,15 +1,12 @@
 import { useEffect, useState } from "react";
 import {
-  obtenerMisPedidos,
-  obtenerDetallePedido,
+  obtenerPedidos,
+  obtenerPedidoPorId,
   cancelarPedido,
 } from "../../services/pedidosService";
 import { formatearPrecio } from "../../utils/formato";
 import { obtenerMensajeError } from "../../utils/errorApi";
 import Modal from "../common/Modal";
-import Loader from "../common/Loader";
-import ErrorMessage from "../common/ErrorMessage";
-import EmptyState from "../common/EmptyState";
 import styles from "./MisPedidosTab.module.css";
 
 export default function MisPedidosTab() {
@@ -25,7 +22,7 @@ export default function MisPedidosTab() {
       try {
         setCargando(true);
         setError("");
-        const data = await obtenerMisPedidos();
+        const data = await obtenerPedidos();
         setPedidos(Array.isArray(data) ? data : []);
       } catch (err) {
         setError(
@@ -71,7 +68,7 @@ export default function MisPedidosTab() {
     try {
       setCargandoDetalleId(id);
       setError("");
-      const detalle = await obtenerDetallePedido(id);
+      const detalle = await obtenerPedidoPorId(id);
       setPedidoDetalle(detalle);
     } catch (err) {
       setError(
@@ -105,7 +102,11 @@ export default function MisPedidosTab() {
   };
 
   if (cargando) {
-    return <Loader mensaje="Cargando tu historial de pedidos..." />;
+    return (
+      <p className={styles.descripcionSeccion}>
+        Cargando tu historial de pedidos...
+      </p>
+    );
   }
 
   const itemsDetalle = pedidoDetalle?.items || pedidoDetalle?.detalles || [];
@@ -120,10 +121,16 @@ export default function MisPedidosTab() {
         </p>
       </div>
 
-      {error && <ErrorMessage mensaje={error} />}
+      {error && (
+        <p className={styles.errorTexto} role="alert">
+          {error}
+        </p>
+      )}
 
       {pedidos.length === 0 && !error ? (
-        <EmptyState mensaje="Aún no has realizado ningún pedido en Warmth." />
+        <p className={styles.descripcionSeccion}>
+          Aún no has realizado ningún pedido en Warmth.
+        </p>
       ) : (
         <div className={styles.lista}>
           {pedidos.map((pedido) => {
@@ -194,7 +201,7 @@ export default function MisPedidosTab() {
       )}
 
       {pedidoDetalle && (
-        <Modal onClose={() => setPedidoDetalle(null)}>
+        <Modal abierto onCerrar={() => setPedidoDetalle(null)}>
           <div className={styles.modalContenido}>
             <header className={styles.modalHeader}>
               <div>
@@ -232,20 +239,11 @@ export default function MisPedidosTab() {
             <div className={styles.seccionItems}>
               <h4 className={styles.tituloLista}>Equipos incluidos</h4>
               <ul className={styles.listaItems}>
-                {itemsDetalle.map((item, index) => {
-                  const nombreProducto =
-                    item.productoNombre ||
-                    item.nombreProducto ||
-                    item.nombre ||
-                    "Producto Hi-Fi";
-                  const subtotalLinea =
-                    (item.precioUnitario || 0) * (item.cantidad || 1);
-
-                  return (
+                {itemsDetalle.map((item, index) => (
                     <li key={item.id || index} className={styles.itemFila}>
                       <div className={styles.itemInfo}>
                         <span className={styles.itemNombre}>
-                          {nombreProducto}
+                          {item.nombre}
                         </span>
                         <span className={styles.itemPrecioUnitario}>
                           {item.cantidad} x{" "}
@@ -253,11 +251,10 @@ export default function MisPedidosTab() {
                         </span>
                       </div>
                       <span className={styles.itemSubtotal}>
-                        {formatearPrecio(subtotalLinea)}
+                        {formatearPrecio(item.subtotal)}
                       </span>
                     </li>
-                  );
-                })}
+                ))}
               </ul>
             </div>
 

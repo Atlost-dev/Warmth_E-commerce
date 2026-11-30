@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import { obtenerPerfil, actualizarPerfil } from "../../services/authService";
 import { obtenerMensajeError } from "../../utils/errorApi";
-import Loader from "../common/Loader";
-import ErrorMessage from "../common/ErrorMessage";
 import styles from "./PerfilTab.module.css";
 
 export default function PerfilTab() {
@@ -15,13 +13,12 @@ export default function PerfilTab() {
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState("");
+  const [errorCarga, setErrorCarga] = useState("");
   const [mensajeExito, setMensajeExito] = useState("");
 
   useEffect(() => {
     const cargarPerfil = async () => {
       try {
-        setCargando(true);
-        setError("");
         const data = await obtenerPerfil();
         setForm({
           nombre: data.nombre || "",
@@ -30,7 +27,7 @@ export default function PerfilTab() {
           email: data.email || "",
         });
       } catch (err) {
-        setError(
+        setErrorCarga(
           obtenerMensajeError(
             err,
             "No se pudo cargar tu información de perfil.",
@@ -102,16 +99,24 @@ export default function PerfilTab() {
   };
 
   if (cargando) {
-    return <Loader mensaje="Cargando información de perfil..." />;
+    return <p>Cargando información de perfil...</p>;
   }
 
-  if (error && !form.email) {
-    return <ErrorMessage mensaje={error} />;
+  if (errorCarga) {
+    return (
+      <p className={styles.error} role="alert">
+        {errorCarga}
+      </p>
+    );
   }
 
   return (
     <form className={styles.formulario} onSubmit={handleSubmit} noValidate>
-      {error && <ErrorMessage mensaje={error} />}
+      {error && (
+        <p className={styles.error} role="alert">
+          {error}
+        </p>
+      )}
       {mensajeExito && (
         <p className={styles.exito} role="status">
           {mensajeExito}

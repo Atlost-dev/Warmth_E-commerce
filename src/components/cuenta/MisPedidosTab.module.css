@@ -352,3 +352,9 @@
     transform: none;
   }
 }
+
+.errorTexto {
+  color: #991b1b;
+  font-size: 0.85rem;
+  margin: 0;
+}

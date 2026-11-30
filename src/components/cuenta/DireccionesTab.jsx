@@ -8,9 +8,7 @@ import {
 import { obtenerMensajeError } from "../../utils/errorApi";
 import FormularioDireccion from "./FormularioDireccion";
 import Modal from "../common/Modal";
-import Loader from "../common/Loader";
-import ErrorMessage from "../common/ErrorMessage";
-import EmptyState from "../common/EmptyState";
+import ConfirmacionModal from "../admin/ConfirmacionModal";
 import styles from "./DireccionesTab.module.css";
 
 export default function DireccionesTab() {
@@ -21,11 +19,10 @@ export default function DireccionesTab() {
   const [direccionEditando, setDireccionEditando] = useState(null);
   const [guardando, setGuardando] = useState(false);
   const [procesandoId, setProcesandoId] = useState(null);
+  const [direccionAEliminar, setDireccionAEliminar] = useState(null);
 
   const cargarDirecciones = async () => {
     try {
-      setCargando(true);
-      setError("");
       const data = await obtenerDirecciones();
       setDirecciones(Array.isArray(data) ? data : []);
     } catch (err) {
@@ -38,7 +35,8 @@ export default function DireccionesTab() {
   };
 
   useEffect(() => {
-    cargarDirecciones();
+    // Diferida como en Carrito.jsx: el linter no permite setState síncrono dentro del efecto
+    Promise.resolve().then(cargarDirecciones);
   }, []);
 
   const abrirNueva = () => {
@@ -82,13 +80,7 @@ export default function DireccionesTab() {
         ...direccion,
         predeterminada: true,
       });
-
-      setDirecciones((prev) =>
-        prev.map((item) => ({
-          ...item,
-          predeterminada: item.id === direccion.id,
-        })),
-      );
+      await cargarDirecciones();
     } catch (err) {
       setError(
         obtenerMensajeError(
@@ -101,13 +93,15 @@ export default function DireccionesTab() {
     }
   };
 
-  const handleEliminar = async (id) => {
+  const handleEliminar = async () => {
+    const id = direccionAEliminar.id;
     try {
       setProcesandoId(id);
       setError("");
       await eliminarDireccion(id);
 
       setDirecciones((prev) => prev.filter((item) => item.id !== id));
+      setDireccionAEliminar(null);
     } catch (err) {
       setError(obtenerMensajeError(err, "No se pudo eliminar la dirección."));
     } finally {
@@ -116,7 +110,7 @@ export default function DireccionesTab() {
   };
 
   if (cargando) {
-    return <Loader mensaje="Cargando direcciones..." />;
+    return <p className={styles.descripcionSeccion}>Cargando direcciones...</p>;
   }
 
   return (
@@ -138,10 +132,17 @@ export default function DireccionesTab() {
         </button>
       </div>
 
-      {error && <ErrorMessage mensaje={error} />}
+      {error && !direccionAEliminar && (
+        <p className={styles.errorTexto} role="alert">
+          {error}
+        </p>
+      )}
 
       {direcciones.length === 0 ? (
-        <EmptyState mensaje="Aún no tienes direcciones guardadas. Agrega una para agilizar tus compras." />
+        <p className={styles.descripcionSeccion}>
+          Aún no tienes direcciones guardadas. Agrega una para agilizar tus
+          compras.
+        </p>
       ) : (
         <div className={styles.lista}>
           {direcciones.map((dir) => {
@@ -200,10 +201,13 @@ export default function DireccionesTab() {
                   <button
                     type="button"
                     className={styles.btnEliminar}
-                    onClick={() => handleEliminar(dir.id)}
+                    onClick={() => {
+                      setError("");
+                      setDireccionAEliminar(dir);
+                    }}
                     disabled={estaProcesando}
                   >
-                    {estaProcesando ? "Eliminando..." : "Eliminar"}
+                    Eliminar
                   </button>
                 </div>
               </article>
@@ -214,7 +218,8 @@ export default function DireccionesTab() {
 
       {modalAbierto && (
         <Modal
-          onClose={() => {
+          abierto
+          onCerrar={() => {
             if (!guardando) {
               setModalAbierto(false);
               setDireccionEditando(null);
@@ -222,6 +227,7 @@ export default function DireccionesTab() {
           }}
         >
           <FormularioDireccion
+            key={direccionEditando?.id ?? "nueva"}
             direccionInicial={direccionEditando}
             onGuardar={handleGuardar}
             onCancelar={() => {
@@ -232,6 +238,21 @@ export default function DireccionesTab() {
           />
         </Modal>
       )}
+
+      <ConfirmacionModal
+        abierto={Boolean(direccionAEliminar)}
+        etiqueta="MIS DIRECCIONES"
+        titulo="¿Eliminar dirección?"
+        mensaje={
+          direccionAEliminar &&
+          `${direccionAEliminar.calle} #${direccionAEliminar.numeroExterior}, ${direccionAEliminar.colonia}. Esta acción no se puede deshacer.`
+        }
+        textoConfirmar="Eliminar"
+        onCancelar={() => setDireccionAEliminar(null)}
+        onConfirmar={handleEliminar}
+        procesando={procesandoId === direccionAEliminar?.id}
+        error={direccionAEliminar ? error : ""}
+      />
     </div>
   );
 }

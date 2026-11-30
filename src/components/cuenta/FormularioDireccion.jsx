@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import styles from "./FormularioDireccion.module.css";
 
 const ESTADO_INICIAL = {
@@ -19,27 +19,23 @@ export default function FormularioDireccion({
   onCancelar,
   guardando = false,
 }) {
-  const [form, setForm] = useState(ESTADO_INICIAL);
+  // El padre pasa key={direccion.id}, así que este estado se reinicia al cambiar de dirección
+  const [form, setForm] = useState(() =>
+    direccionInicial
+      ? {
+          calle: direccionInicial.calle || "",
+          numeroExterior: direccionInicial.numeroExterior || "",
+          numeroInterior: direccionInicial.numeroInterior || "",
+          colonia: direccionInicial.colonia || "",
+          ciudad: direccionInicial.ciudad || "",
+          estado: direccionInicial.estado || "",
+          codigoPostal: direccionInicial.codigoPostal || "",
+          referencias: direccionInicial.referencias || "",
+          predeterminada: Boolean(direccionInicial.predeterminada),
+        }
+      : ESTADO_INICIAL,
+  );
   const [errorLocal, setErrorLocal] = useState("");
-
-  useEffect(() => {
-    if (direccionInicial) {
-      setForm({
-        calle: direccionInicial.calle || "",
-        numeroExterior: direccionInicial.numeroExterior || "",
-        numeroInterior: direccionInicial.numeroInterior || "",
-        colonia: direccionInicial.colonia || "",
-        ciudad: direccionInicial.ciudad || "",
-        estado: direccionInicial.estado || "",
-        codigoPostal: direccionInicial.codigoPostal || "",
-        referencias: direccionInicial.referencias || "",
-        predeterminada: Boolean(direccionInicial.predeterminada),
-      });
-    } else {
-      setForm(ESTADO_INICIAL);
-    }
-    setErrorLocal("");
-  }, [direccionInicial]);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;

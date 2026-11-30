@@ -5,11 +5,11 @@ import Home from './pages/Home';
 import Auth from './pages/Auth';
 import Carrito from './pages/Carrito';
 import Admin from './pages/Admin';
+import MiCuenta from './pages/MiCuenta';
 import NotFound from './pages/NotFound';
 import PrivateRoute from './routes/PrivateRoute';
 import AdminRoute from './routes/AdminRoute';
 
-// Falta MiCuenta; se agrega conforme se cree.
 function App() {
   return (
     <>
@@ -22,6 +22,14 @@ function App() {
           element={
             <PrivateRoute soloClientes>
               <Carrito />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/mi-cuenta"
+          element={
+            <PrivateRoute>
+              <MiCuenta />
             </PrivateRoute>
           }
         />
