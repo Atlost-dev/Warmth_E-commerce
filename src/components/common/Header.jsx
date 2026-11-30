@@ -86,26 +86,28 @@ export default function Header() {
                         </Link>
                     )}
 
-                    <Link
-                        to="/carrito"
-                        className={styles.carrito}
-                        aria-label={`Carrito, ${cantidadCarrito} productos`}
-                        onClick={cerrarMenu}
-                    >
-                        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                            <path
-                                d="M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6.2"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="1.8"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                            />
-                            <circle cx="9.5" cy="19" r="1.4" fill="currentColor" />
-                            <circle cx="17" cy="19" r="1.4" fill="currentColor" />
-                        </svg>
-                        <span className={styles.contador}>{cantidadCarrito}</span>
-                    </Link>
+                    {!esAdmin && (
+                        <Link
+                            to="/carrito"
+                            className={styles.carrito}
+                            aria-label={`Carrito, ${cantidadCarrito} productos`}
+                            onClick={cerrarMenu}
+                        >
+                            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                                <path
+                                    d="M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6.2"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="1.8"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                />
+                                <circle cx="9.5" cy="19" r="1.4" fill="currentColor" />
+                                <circle cx="17" cy="19" r="1.4" fill="currentColor" />
+                            </svg>
+                            <span className={styles.contador}>{cantidadCarrito}</span>
+                        </Link>
+                    )}
 
                     <button
                         type="button"
