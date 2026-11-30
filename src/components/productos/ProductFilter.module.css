@@ -15,6 +15,7 @@
 .fila {
     display: flex;
     gap: 8px;
+    padding-block: 4px;
     overflow-x: auto;
     scrollbar-width: none;
 }
